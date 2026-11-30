@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
-use App\Models\Model;
+use App\Models\Professeur;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Model>
+ * @extends Factory<Professeur>
  */
 class ProfesseurFactory extends Factory
 {
@@ -22,7 +22,7 @@ class ProfesseurFactory extends Factory
             'prenom' => $this->faker->firstName(),
             'email' => $this->faker->unique()->safeEmail(),
             'telephone' => $this->faker->phoneNumber(),
-            'mots_de_passe' => bcrypt('password'), // You can use a default password for testing    
+            'mots_de_passe' => bcrypt('password'),
         ];
     }
 }
