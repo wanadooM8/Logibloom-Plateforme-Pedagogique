@@ -16,11 +16,9 @@ return new class extends Migration
             $table->string("nom");
             $table->string("description");
             $table->string("etat");
-            $table->timestamps("created_at");
-            $table->timestamps("updated_at");
-            $table->timestamps("ended_at");
-            $table->primary("id_matiere");
-            $table->foreignId("id_prof")->constrained("professeurs");
+            $table->timestamps();
+            $table->timestamp("ended_at")->nullable();
+            $table->foreignId("id_prof")->constrained("professeurs", "id_prof");
         });
     }
 
