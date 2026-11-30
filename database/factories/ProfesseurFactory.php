@@ -34,7 +34,7 @@ class ProfesseurFactory extends Factory
             'nom' => fake()->lastName(),
             'prenom' => fake()->firstName(),
             'email' => fake()->unique()->safeEmail(),
-            'telephone' => fake()->phoneNumber(),
+            'telephone' => fake()->numerify('06 ## ## ## ##'),
             'mot_de_passe' => static::$motDePasse ??= Hash::make('password'),
         ];
     }
