@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('nom');
             $table->string('prenom');
             $table->string('email')->unique();
-            $table->string('telephone')->nullable();
+            $table->string('telephone')->maxLength(15);
             $table->string('mot_de_passe');
             $table->timestamps();
         });
