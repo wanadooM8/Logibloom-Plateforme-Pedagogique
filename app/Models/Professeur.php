@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['nom', 'prenom', 'email', 'telephone', 'mot_de_passe'])]
+#[Fillable(['nom', 'prenom', 'email', 'mot_de_passe'])]
 #[Hidden(['mot_de_passe'])]
 class Professeur extends Model
 {
