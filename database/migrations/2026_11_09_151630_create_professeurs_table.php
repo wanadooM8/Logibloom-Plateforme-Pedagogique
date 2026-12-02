@@ -12,12 +12,22 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('professeurs', function (Blueprint $table) {
+            // Colonnes du dictionnaire de données
             $table->id('id_prof');
-            $table->string('nom');
-            $table->string('prenom');
-            $table->string('email')->unique();
+            $table->string('nom', 50);
+            $table->string('prenom', 50);
+            $table->string('email', 50)->unique();
+            $table->string('photo')->nullable();
             $table->string('telephone', 15);
-            $table->string('mot_de_passe');
+            $table->string('mdp');
+
+            // Colonnes de l'authentification
+            $table->timestamp('email_verified_at')->nullable();
+            $table->text('two_factor_secret')->nullable();
+            $table->text('two_factor_recovery_codes')->nullable();
+            $table->timestamp('two_factor_confirmed_at')->nullable();
+            $table->rememberToken();
+
             $table->timestamps();
         });
     }
