@@ -3,39 +3,47 @@
 namespace App\Models;
 
 use Database\Factories\ProfesseurFactory;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Professeur extends Authenticatable
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property int $id_prof
+ * @property string $nom
+ * @property string $prenom
+ * @property string $email
+ * @property string|null $telephone
+ * @property string $mot_de_passe
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['nom', 'prenom', 'email', 'telephone', 'mot_de_passe'])]
+#[Hidden(['mot_de_passe'])]
+class Professeur extends Model
 {
     /** @use HasFactory<ProfesseurFactory> */
     use HasFactory;
 
-    protected $table = 'professeurs';
 
+    /**
+     * The primary key associated with the table.
+     *
+     * @var string
+     */
     protected $primaryKey = 'id_prof';
 
-    protected $fillable = [
-        'nom',
-        'prenom',
-        'email',
-        'telephone',
-        'mots_de_passe',
-    ];
-
-    protected $hidden = [
-        'mots_de_passe',
-    ];
-
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
-            'mots_de_passe' => 'hashed',
+            'mot_de_passe' => 'hashed',
         ];
-    }
-
-    public function getAuthPasswordName(): string
-    {
-        return 'mots_de_passe';
     }
 }
