@@ -1,7 +1,11 @@
 <script lang="ts">
+    import { Link } from '@inertiajs/svelte';
     import AppHead from '@/components/AppHead.svelte';
     import Eye from '@lucide/svelte/icons/eye';
     import EyeOff from '@lucide/svelte/icons/eye-off';
+    import AuthHomeLink from '@/components/AuthHomeLink.svelte';
+    import Logo from '@/components/Logo.svelte';
+    import { home } from '@/routes';
 
     let showPassword = $state(false);
     let showConfirmPassword = $state(false);
@@ -13,14 +17,9 @@
     <div class="w-full max-w-[480px] flex flex-col gap-6 rounded-2xl bg-[#f4f6fb] p-6 sm:p-8 shadow-xl">
         <!-- Logo et nom de l'application -->
         <div class="flex items-center gap-3">
-            <!-- Emplacement pour le logo -->
-            <div
-                class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white/60 text-xs font-medium text-slate-400 select-none"
-                title="Emplacement logo"
-            >
-                Logo
-            </div>
-            <span class="text-2xl font-bold tracking-tight text-[#222956]">LogiBloom</span>
+            <Link href={home()} class="register-logo" aria-label="LogiBloom, accueil">
+                <Logo />
+            </Link>
         </div>
 
         <!-- Titre et description -->
@@ -75,6 +74,23 @@
                     />
                 </div>
             </div>
+
+            <style>
+                .register-logo {
+                    display: inline-flex;
+                    color: inherit;
+                    text-decoration: none;
+                }
+
+                .register-logo :global(.logo) {
+                    gap: 0.75rem;
+                    color: #222956;
+                    --lb-brand: #222956;
+                }
+
+                .register-logo :global(.logo svg) { width: 2.75rem; }
+                .register-logo :global(.logo span) { font-size: 1.5rem; }
+            </style>
 
             <div class="flex flex-col gap-3.5 pt-1">
                 <h2 class="text-sm font-bold text-slate-900">Votre mot de passe</h2>
@@ -149,5 +165,7 @@
                 Créer mon compte
             </button>
         </form>
+
     </div>
+    <AuthHomeLink />
 </div>

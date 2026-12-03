@@ -1,9 +1,10 @@
 <script lang="ts">
-    import { router } from '@inertiajs/svelte';
+    import { Link, router } from '@inertiajs/svelte';
     import { tick } from 'svelte';
     import PasswordField from '../../components/PasswordField.svelte';
     import TextField from '../../components/TextField.svelte';
 
+    let { status = '' }: { status?: string } = $props();
     let email = $state('');
     let password = $state('');
     let processing = $state(false);
@@ -41,6 +42,10 @@
 <svelte:head>
     <title>Connexion</title>
 </svelte:head>
+
+{#if status}
+    <div class="login-status" role="status">{status}</div>
+{/if}
 
 <h1>Connexion</h1>
 <p class="lead">Connectez-vous pour accéder à votre espace professeur.</p>
@@ -81,6 +86,8 @@
         error={passwordError}
     />
 
+    <Link class="forgot-link" href="/professor/forgot-password">Mot de passe oublié ?</Link>
+
     <button class="submit-button" type="submit" disabled={processing}>
         {processing ? 'Connexion en cours…' : 'Se connecter'}
     </button>
@@ -92,10 +99,21 @@
 <a class="register-button" href="/register">Créer un compte</a>
 
 <style>
-    h1 { margin: 0; font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.1; letter-spacing: -0.02em; }
-    .lead { margin: 0.4rem 0 1.5rem; color: var(--lb-muted); font-size: 1rem; line-height: 1.45; }
-    .note { margin: 0 0 1rem; color: var(--lb-muted); font-size: 0.95rem; }
+    h1 { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
+    .lead { margin: 0.375rem 0 1.5rem; color: var(--lb-muted); font-size: 0.875rem; line-height: 1.4; }
+    .note { margin: 0 0 1rem; color: var(--lb-muted); font-size: 0.75rem; }
     form { display: grid; gap: 1.25rem; }
+    .forgot-link { justify-self: end; margin-top: -0.75rem; color: var(--lb-primary); font-size: 0.875rem; font-weight: 600; }
+    .forgot-link:focus-visible { outline: 2px solid var(--lb-focus); outline-offset: 2px; }
+    .login-status {
+        margin-bottom: 1rem;
+        border: 1px solid #86efac;
+        border-radius: 0.5rem;
+        background: #f0fdf4;
+        padding: 0.75rem 1rem;
+        color: #166534;
+        font-size: 0.875rem;
+    }
     .login-error {
         display: flex;
         align-items: flex-start;
@@ -129,7 +147,6 @@
     .submit-button:hover:not(:disabled) { background: var(--lb-primary-hover); }
     .submit-button:disabled { cursor: wait; opacity: 0.7; }
     .register-button { background: transparent; color: var(--lb-primary); }
-    .register-button:hover { background: var(--lb-surface); }
     .submit-button:focus-visible, .register-button:focus-visible {
         outline: 3px solid var(--lb-focus);
         outline-offset: 2px;

@@ -33,33 +33,33 @@
 </div>
 
 <style>
-    .field { display: grid; gap: 0.35rem; }
-    label { font-weight: 700; font-size: 1.05rem; }
-    .hint, .error { margin: 0; font-size: 0.95rem; line-height: 1.4; }
+    .field { display: grid; gap: 0.375rem; }
+    label { color: #0f172a; font-weight: 700; font-size: 0.875rem; }
+    .hint, .error { margin: 0; font-size: 0.75rem; line-height: 1.4; }
     .hint { color: var(--lb-muted); }
     .error { color: var(--lb-error); font-weight: 600; }
 
     .control {
         display: flex;
         align-items: center;
-        min-height: 3rem;
-        padding-inline: 0.9rem 0.5rem;
-        border: 1.5px solid var(--lb-border);
-        border-radius: var(--lb-radius);
-        background: var(--lb-surface);
+        min-height: 2.5rem;
+        padding-inline: 0.875rem 0.5rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.5rem;
+        background: #fff;
     }
-    .control:focus-within { outline: 3px solid var(--lb-focus); outline-offset: 2px; }
+    .control:focus-within { border-color: #353299; outline: 1px solid #353299; outline-offset: 0; }
     .control.invalid { border: 2px solid var(--lb-error); }
 
     input {
         flex: 1;
         min-width: 0;
-        min-height: 2.75rem;
+        min-height: 2.375rem;
         padding: 0;
         border: 0;
         outline: 0;
         background: transparent;
-        color: var(--lb-text);
-        font: inherit;
+        color: #0f172a;
+        font-size: 0.875rem;
     }
 </style>

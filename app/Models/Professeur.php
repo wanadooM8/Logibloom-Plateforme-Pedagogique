@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use Database\Factories\ProfesseurFactory;
-
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 
 /**
@@ -22,11 +22,10 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['nom', 'prenom', 'email', 'telephone', 'mot_de_passe'])]
 #[Hidden(['mot_de_passe'])]
-class Professeur extends Model
+class Professeur extends Authenticatable
 {
     /** @use HasFactory<ProfesseurFactory> */
-    use HasFactory;
-
+    use HasFactory, Notifiable;
 
     /**
      * The primary key associated with the table.
@@ -45,5 +44,10 @@ class Professeur extends Model
         return [
             'mot_de_passe' => 'hashed',
         ];
+    }
+
+    public function getAuthPassword(): string
+    {
+        return $this->mot_de_passe;
     }
 }

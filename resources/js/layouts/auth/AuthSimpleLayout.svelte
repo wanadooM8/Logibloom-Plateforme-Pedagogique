@@ -1,6 +1,7 @@
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
     import type { Snippet } from 'svelte';
+    import AuthHomeLink from '@/components/AuthHomeLink.svelte';
     import Logo from '@/components/Logo.svelte';
     import { home } from '@/routes';
 
@@ -22,104 +23,110 @@
         </Link>
 
         <div class="auth-content">
-            {#if title}
-                <h1>{title}</h1>
-            {/if}
-            {#if description}
-                <p class="auth-description">{description}</p>
+            {#if title || description}
+                <header class="auth-heading">
+                    {#if title}
+                        <h1>{title}</h1>
+                    {/if}
+                    {#if description}
+                        <p class="auth-description">{description}</p>
+                    {/if}
+                </header>
             {/if}
             {@render children?.()}
         </div>
-    </section>
 
-    <aside class="auth-brand" aria-label="LogiBloom">
-        <div class="auth-brand-card">
-            <Logo size="lg" />
-        </div>
-    </aside>
+    </section>
+    <AuthHomeLink />
 </main>
 
 <style>
     .auth-shell {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        display: flex;
+        align-items: center;
+        justify-content: center;
         min-height: 100svh;
-        background: var(--lb-bg);
-        color: var(--lb-text);
+        padding: 3rem 1rem;
+        background: #063b29;
+        color: #0f172a;
         font-family: var(--lb-font);
     }
 
     .auth-panel {
         display: flex;
         flex-direction: column;
-        align-items: center;
-        padding: clamp(1.5rem, 5vh, 3.5rem) clamp(1.5rem, 6vw, 5rem);
+        gap: 1.5rem;
+        width: min(100%, 30rem);
+        padding: 1.5rem;
+        border-radius: 1rem;
+        background: #f4f6fb;
+        box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 18%);
+        --background: #fff;
+        --foreground: #0f172a;
+        --muted: #f1f5f9;
+        --muted-foreground: #64748b;
+        --border: #cbd5e1;
+        --input: #cbd5e1;
+        --primary: #353299;
+        --primary-foreground: #fff;
+        --secondary: #e2e8f0;
+        --secondary-foreground: #0f172a;
+        --ring: #353299;
+        --lb-muted: #64748b;
+        --lb-primary: #353299;
+        --lb-primary-hover: #2c2980;
+        --lb-on-primary: #fff;
     }
 
     .auth-logo {
         display: inline-flex;
-        margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+        align-self: flex-start;
         color: inherit;
         text-decoration: none;
     }
 
+    .auth-logo :global(.logo) {
+        gap: 0.75rem;
+        color: #222956;
+        --lb-brand: #222956;
+    }
+
+    .auth-logo :global(.logo svg) {
+        width: 2.75rem;
+    }
+
+    .auth-logo :global(.logo span) {
+        font-size: 1.5rem;
+    }
+
     .auth-content {
         display: flex;
-        flex: 1;
         flex-direction: column;
-        justify-content: center;
-        width: min(100%, 26rem);
-        padding-bottom: 2rem;
+        width: 100%;
     }
+
+    .auth-content :global(a) { color: #5b21b6; }
+    .auth-content :global(a:hover) { color: #4c1d95; }
+
+    .auth-heading { margin-bottom: 1.5rem; }
 
     h1 {
         margin: 0;
-        color: var(--lb-text);
-        font-size: clamp(1.8rem, 4vw, 2.4rem);
-        line-height: 1.15;
+        color: #0f172a;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.25;
     }
 
     .auth-description {
-        margin: 0.4rem 0 1.5rem;
-        color: var(--lb-muted);
-        line-height: 1.5;
+        margin: 0.375rem 0 0;
+        color: #64748b;
+        font-size: 0.875rem;
+        line-height: 1.4;
     }
 
-    .auth-brand {
-        display: grid;
-        place-items: center;
-        min-height: 100%;
-        padding: clamp(2rem, 6vw, 5rem);
-        background: var(--lb-panel);
-    }
-
-    .auth-brand-card {
-        display: grid;
-        place-items: center;
-        width: min(100%, 31rem);
-        min-height: 9rem;
-        padding: clamp(1.5rem, 4vw, 3rem);
-        border-radius: 1.5rem;
-        background: #fff;
-        box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 14%);
-    }
-
-    @media (max-width: 760px) {
-        .auth-shell {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .auth-panel {
-            min-height: 100svh;
-            padding: 1.5rem clamp(1.25rem, 6vw, 3rem);
-        }
-
-        .auth-content {
-            padding-bottom: 1rem;
-        }
-
-        .auth-brand {
-            display: none;
-        }
+    @media (min-width: 640px) {
+        .auth-panel { padding: 2rem; }
     }
 </style>
