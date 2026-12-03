@@ -73,7 +73,7 @@ return [
 
         'professeurs' => [
             'driver' => 'eloquent',
-            'model' => App\Models\Professeur::class,
+            'model' => Professeur::class,
         ],
 
         // 'users' => [
