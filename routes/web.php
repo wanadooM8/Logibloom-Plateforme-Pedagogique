@@ -19,9 +19,8 @@ Route::middleware('guest:professeur')->group(function () {
         ->name('professor.password.update');
 });
 
-Route::inertia('/accueil', 'Dashboard')->name('professeur.dashboard');
 Route::middleware('auth:professeur')->group(function () {
-    //Route::inertia('/accueil', 'Dashboard')->name('professeur.dashboard');
+    Route::inertia('/accueil', 'Dashboard')->name('professeur.dashboard');
     Route::post('/deconnexion', [LoginController::class, 'destroy'])->name('professeur.logout');
 });
 
