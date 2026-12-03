@@ -42,6 +42,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'professeur' => [
+            'driver' => 'session',
+            'provider' => 'professeurs',
+        ],
     ],
 
     /*
@@ -65,6 +69,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', Professeur::class),
+        ],
+
+        'professeurs' => [
+            'driver' => 'eloquent',
+            'model' => Professeur::class,
         ],
 
         // 'users' => [
@@ -96,6 +105,12 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+        'professeurs' => [
+            'provider' => 'professeurs',
+            'table' => 'professeur_password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,
         ],
