@@ -102,7 +102,13 @@
     h1 { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
     .lead { margin: 0.375rem 0 1.5rem; color: var(--lb-muted); font-size: 0.875rem; line-height: 1.4; }
     .note { margin: 0 0 1rem; color: var(--lb-muted); font-size: 0.75rem; }
-    form { display: grid; gap: 1.25rem; }
+    form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        width: 100%;
+        min-width: 0;
+    }
     .forgot-link { justify-self: end; margin-top: -0.75rem; color: var(--lb-primary); font-size: 0.875rem; font-weight: 600; }
     .forgot-link:focus-visible { outline: 2px solid var(--lb-focus); outline-offset: 2px; }
     .login-status {
@@ -134,6 +140,7 @@
         align-items: center;
         justify-content: center;
         width: 100%;
+        min-width: 0;
         min-height: 2.9rem;
         border: 2px solid var(--lb-primary);
         border-radius: var(--lb-radius);

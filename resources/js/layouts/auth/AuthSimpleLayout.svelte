@@ -1,7 +1,6 @@
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
     import type { Snippet } from 'svelte';
-    import AuthHomeLink from '@/components/AuthHomeLink.svelte';
     import Logo from '@/components/Logo.svelte';
     import { home } from '@/routes';
 
@@ -37,7 +36,6 @@
         </div>
 
     </section>
-    <AuthHomeLink />
 </main>
 
 <style>
@@ -46,7 +44,10 @@
         align-items: center;
         justify-content: center;
         min-height: 100svh;
-        padding: 3rem 1rem;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        padding: clamp(1rem, 6vh, 3rem) clamp(0.75rem, 4vw, 1.5rem);
         background: #063b29;
         color: #0f172a;
         font-family: var(--lb-font);
@@ -56,8 +57,11 @@
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
-        width: min(100%, 30rem);
-        padding: 1.5rem;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 30rem;
+        min-width: 0;
+        padding: 1rem;
         border-radius: 1rem;
         background: #f4f6fb;
         box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 18%);
@@ -103,12 +107,27 @@
         display: flex;
         flex-direction: column;
         width: 100%;
+        min-width: 0;
+    }
+
+    .auth-content :global(form) {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .auth-content :global(form > *) {
+        min-width: 0;
+        max-width: 100%;
     }
 
     .auth-content :global(a) { color: #5b21b6; }
     .auth-content :global(a:hover) { color: #4c1d95; }
 
-    .auth-heading { margin-bottom: 1.5rem; }
+    .auth-heading {
+        min-width: 0;
+        margin-bottom: 1.5rem;
+        overflow-wrap: anywhere;
+    }
 
     h1 {
         margin: 0;
@@ -124,6 +143,7 @@
         color: #64748b;
         font-size: 0.875rem;
         line-height: 1.4;
+        overflow-wrap: anywhere;
     }
 
     @media (min-width: 640px) {

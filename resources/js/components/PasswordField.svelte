@@ -29,6 +29,7 @@
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
+        flex: 0 0 auto;
         min-height: 2.5rem;
         padding: 0 0.6rem;
         border: 0;
@@ -37,6 +38,7 @@
         color: var(--lb-primary);
         font: inherit;
         font-weight: 700;
+        white-space: nowrap;
         cursor: pointer;
     }
     .toggle:focus-visible { outline: 3px solid var(--lb-focus); }
