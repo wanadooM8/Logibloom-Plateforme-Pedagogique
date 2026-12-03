@@ -15,7 +15,9 @@
     --lb-focus: #6d63f5;
     --lb-panel: #0a3d31;
     --lb-radius: 0.6rem;
-    --lb-font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --lb-font:
+        'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto,
+        sans-serif;
     color-scheme: light;
 }
 
