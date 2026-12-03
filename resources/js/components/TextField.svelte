@@ -33,7 +33,12 @@
 </div>
 
 <style>
-    .field { display: grid; gap: 0.375rem; }
+    .field {
+        display: grid;
+        gap: 0.375rem;
+        width: 100%;
+        min-width: 0;
+    }
     label { color: #0f172a; font-weight: 700; font-size: 0.875rem; }
     .hint, .error { margin: 0; font-size: 0.75rem; line-height: 1.4; }
     .hint { color: var(--lb-muted); }
@@ -42,6 +47,8 @@
     .control {
         display: flex;
         align-items: center;
+        width: 100%;
+        min-width: 0;
         min-height: 2.5rem;
         padding-inline: 0.875rem 0.5rem;
         border: 1px solid #cbd5e1;
@@ -54,6 +61,7 @@
     input {
         flex: 1;
         min-width: 0;
+        width: 100%;
         min-height: 2.375rem;
         padding: 0;
         border: 0;
