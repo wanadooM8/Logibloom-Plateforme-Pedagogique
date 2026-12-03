@@ -6,7 +6,8 @@ use Database\Factories\ProfesseurFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 
 /**
@@ -21,7 +22,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['nom', 'prenom', 'email', 'mot_de_passe'])]
 #[Hidden(['mot_de_passe'])]
-class Professeur extends Model
+class Professeur extends Authenticatable
 {
     /** @use HasFactory<ProfesseurFactory> */
     use HasFactory;
@@ -47,5 +48,10 @@ class Professeur extends Model
 
     public function matieres(){
         return this->hasMany(Matiere::class, "id_matiere");
+    }
+
+    public function getAuthPassword(): string
+    {
+        return $this->mot_de_passe;
     }
 }

@@ -108,6 +108,12 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+        'professeurs' => [
+            'provider' => 'professeurs',
+            'table' => 'professeur_password_reset_tokens',
+            'expire' => 60,
+            'throttle' => 60,
+        ],
     ],
 
     /*
