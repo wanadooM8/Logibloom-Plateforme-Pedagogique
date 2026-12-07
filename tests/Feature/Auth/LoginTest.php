@@ -15,7 +15,7 @@ it('affiche la page de connexion', function () {
 it('connecte un professeur avec des identifiants valides', function () {
     $professeur = Professeur::factory()->create([
         'email' => 'prof@exemple.fr',
-        'mots_de_passe' => 'motdepasse123',
+        'mdp' => 'motdepasse123',
     ]);
 
     $this->post('/connexion', ['email' => 'prof@exemple.fr', 'password' => 'motdepasse123'])
@@ -25,7 +25,7 @@ it('connecte un professeur avec des identifiants valides', function () {
 });
 
 it('refuse un mauvais mot de passe', function () {
-    Professeur::factory()->create(['email' => 'prof@exemple.fr', 'mots_de_passe' => 'motdepasse123']);
+    Professeur::factory()->create(['email' => 'prof@exemple.fr', 'mdp' => 'motdepasse123']);
 
     $this->post('/connexion', ['email' => 'prof@exemple.fr', 'password' => 'mauvais'])
         ->assertSessionHasErrors('auth');
@@ -39,7 +39,7 @@ it('exige l’e-mail et le mot de passe', function () {
 });
 
 it('bloque après 5 tentatives échouées', function () {
-    Professeur::factory()->create(['email' => 'prof@exemple.fr', 'mots_de_passe' => 'motdepasse123']);
+    Professeur::factory()->create(['email' => 'prof@exemple.fr', 'mdp' => 'motdepasse123']);
 
     foreach (range(1, 5) as $_) {
         $this->post('/connexion', ['email' => 'prof@exemple.fr', 'password' => 'faux']);

@@ -81,6 +81,6 @@ class Professeur extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     public function getAuthPassword(): string
     {
-        return $this->mot_de_passe;
+        return $this->mdp;
     }
 }
