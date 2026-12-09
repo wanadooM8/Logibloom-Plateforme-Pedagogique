@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             'nom' => 'Test',
             'prenom' => 'Professeur',
             'email' => 'test@example.com',
+            'mdp' => 'password',
         ]);
     }
 }
