@@ -4,7 +4,15 @@
     import PasswordField from '../../components/PasswordField.svelte';
     import TextField from '../../components/TextField.svelte';
 
-    let { status = '' }: { status?: string } = $props();
+    let {
+        status = '',
+        canResetPassword = false,
+        passwordRequestUrl = '',
+    }: {
+        status?: string;
+        canResetPassword?: boolean;
+        passwordRequestUrl?: string;
+    } = $props();
     let email = $state('');
     let password = $state('');
     let processing = $state(false);
@@ -86,7 +94,9 @@
         error={passwordError}
     />
 
-    <Link class="forgot-link" href="/professor/forgot-password">Mot de passe oublié ?</Link>
+    {#if canResetPassword && passwordRequestUrl}
+        <Link class="forgot-link" href={passwordRequestUrl}>Mot de passe oublié ?</Link>
+    {/if}
 
     <button class="submit-button" type="submit" disabled={processing}>
         {processing ? 'Connexion en cours…' : 'Se connecter'}
