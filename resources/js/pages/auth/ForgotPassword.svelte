@@ -17,7 +17,7 @@
 
     let {
         status = '',
-        requestUrl = '/forgot-password',
+        requestUrl = '/professor/forgot-password',
     }: {
         status?: string;
         requestUrl?: string;

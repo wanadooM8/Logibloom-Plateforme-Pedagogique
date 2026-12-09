@@ -6,10 +6,12 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware('guest:professeur')->group(function () {
-    Route::get('/connexion', [LoginController::class, 'create'])->name('professeur.login');
+    Route::inertia('/connexion', 'auth/Login')->name('professeur.login');
     Route::post('/connexion', [LoginController::class, 'store'])->name('professeur.login.store');
 
-    Route::get('/professor/forgot-password', [LoginController::class, 'requestPasswordResetForm'])
+    Route::inertia('/professor/forgot-password', 'auth/ForgotPassword', [
+        'requestUrl' => '/professor/forgot-password',
+    ])
         ->name('professor.password.request');
     Route::post('/professor/forgot-password', [LoginController::class, 'sendPasswordResetLink'])
         ->name('professor.password.email');
