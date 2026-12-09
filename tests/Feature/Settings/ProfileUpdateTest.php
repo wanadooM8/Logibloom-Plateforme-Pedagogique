@@ -21,7 +21,6 @@ test('profile information can be updated', function () {
             'nom' => 'Martin',
             'prenom' => 'Claire',
             'email' => 'test@example.com',
-            'telephone' => '06 12 34 56 78',
         ]);
 
     $response
@@ -32,7 +31,6 @@ test('profile information can be updated', function () {
 
     expect($user->nom)->toBe('Martin');
     expect($user->prenom)->toBe('Claire');
-    expect($user->telephone)->toBe('06 12 34 56 78');
     expect($user->email)->toBe('test@example.com');
     expect($user->email_verified_at)->toBeNull();
 });
@@ -46,7 +44,6 @@ test('email verification status is unchanged when the email address is unchanged
             'nom' => 'Martin',
             'prenom' => 'Claire',
             'email' => $user->email,
-            'telephone' => $user->telephone,
         ]);
 
     $response
