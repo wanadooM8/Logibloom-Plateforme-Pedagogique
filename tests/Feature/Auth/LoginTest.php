@@ -7,7 +7,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 it('affiche la page de connexion', function () {
-    $this->get('/connexion')
+    $this->get(route('login'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('auth/Login'));
 });
@@ -18,8 +18,8 @@ it('connecte un professeur avec des identifiants valides', function () {
         'mdp' => 'motdepasse123',
     ]);
 
-    $this->post('/connexion', ['email' => 'prof@exemple.fr', 'password' => 'motdepasse123'])
-        ->assertRedirect('/accueil');
+    $this->post(route('login.store'), ['email' => 'prof@exemple.fr', 'password' => 'motdepasse123'])
+        ->assertRedirect(route('professeur.dashboard', absolute: false));
 
     $this->assertAuthenticatedAs($professeur, 'professeur');
 });
@@ -27,26 +27,26 @@ it('connecte un professeur avec des identifiants valides', function () {
 it('refuse un mauvais mot de passe', function () {
     Professeur::factory()->create(['email' => 'prof@exemple.fr', 'mdp' => 'motdepasse123']);
 
-    $this->post('/connexion', ['email' => 'prof@exemple.fr', 'password' => 'mauvais'])
-        ->assertSessionHasErrors('auth');
+    $this->post(route('login.store'), ['email' => 'prof@exemple.fr', 'password' => 'mauvais'])
+        ->assertSessionHasErrors('email');
 
     $this->assertGuest('professeur');
 });
 
 it('exige l’e-mail et le mot de passe', function () {
-    $this->post('/connexion', [])
+    $this->post(route('login.store'), [])
         ->assertSessionHasErrors(['email', 'password']);
 });
 
-it('bloque après 5 tentatives échouées', function () {
+it('limite les tentatives de connexion à 5', function () {
     Professeur::factory()->create(['email' => 'prof@exemple.fr', 'mdp' => 'motdepasse123']);
 
     foreach (range(1, 5) as $_) {
-        $this->post('/connexion', ['email' => 'prof@exemple.fr', 'password' => 'faux']);
+        $this->post(route('login.store'), ['email' => 'prof@exemple.fr', 'password' => 'faux']);
     }
 
-    $this->post('/connexion', ['email' => 'prof@exemple.fr', 'password' => 'motdepasse123'])
-        ->assertSessionHasErrors('auth');
+    $this->post(route('login.store'), ['email' => 'prof@exemple.fr', 'password' => 'motdepasse123'])
+        ->assertTooManyRequests();
 
     $this->assertGuest('professeur');
 });
@@ -55,8 +55,8 @@ it('déconnecte le professeur', function () {
     $professeur = Professeur::factory()->create();
 
     $this->actingAs($professeur, 'professeur')
-        ->post('/deconnexion')
-        ->assertRedirect('/connexion');
+        ->post(route('logout'))
+        ->assertRedirect(route('login'));
 
     $this->assertGuest('professeur');
 });

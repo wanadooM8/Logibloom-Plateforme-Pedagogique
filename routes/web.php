@@ -1,29 +1,11 @@
 <?php
 
-use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
-Route::middleware('guest:professeur')->group(function () {
-    Route::inertia('/connexion', 'auth/Login')->name('professeur.login');
-    Route::post('/connexion', [LoginController::class, 'store'])->name('professeur.login.store');
-
-    Route::inertia('/professor/forgot-password', 'auth/ForgotPassword', [
-        'requestUrl' => '/professor/forgot-password',
-    ])
-        ->name('professor.password.request');
-    Route::post('/professor/forgot-password', [LoginController::class, 'sendPasswordResetLink'])
-        ->name('professor.password.email');
-    Route::get('/professor/reset-password/{token}', [LoginController::class, 'showPasswordResetForm'])
-        ->name('professor.password.reset');
-    Route::post('/professor/reset-password', [LoginController::class, 'resetPassword'])
-        ->name('professor.password.update');
-});
-
 Route::middleware('auth:professeur')->group(function () {
     Route::inertia('/accueil', 'Dashboard')->name('professeur.dashboard');
-    Route::post('/deconnexion', [LoginController::class, 'destroy'])->name('professeur.logout');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

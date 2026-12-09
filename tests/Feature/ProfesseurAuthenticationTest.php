@@ -10,8 +10,8 @@ test('un professeur peut se connecter avec son email et son mot de passe', funct
         'password' => 'password',
     ]);
 
-    $this->assertAuthenticatedAs($user);
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertAuthenticatedAs($user, 'professeur');
+    $response->assertRedirect(route('professeur.dashboard', absolute: false));
 });
 
 test('un professeur ne peut pas se connecter avec un mauvais mot de passe', function () {
@@ -22,5 +22,5 @@ test('un professeur ne peut pas se connecter avec un mauvais mot de passe', func
         'password' => 'mauvais-mot-de-passe',
     ]);
 
-    $this->assertGuest();
+    $this->assertGuest('professeur');
 });

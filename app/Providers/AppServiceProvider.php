@@ -39,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
     {
         ResetPassword::createUrlUsing(function (CanResetPasswordContract $user, string $token): string {
             if ($user instanceof Professeur) {
-                return route('professor.password.reset', [
+                return route('password.reset', [
                     'token' => $token,
                     'email' => $user->getEmailForPasswordReset(),
                 ]);
