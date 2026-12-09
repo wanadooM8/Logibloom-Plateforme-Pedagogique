@@ -30,7 +30,6 @@ class ProfesseurFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'photo' => null,
             'email_verified_at' => now(),
-            'telephone' => fake()->numerify('06 ## ## ## ##'),
             'mdp' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'two_factor_secret' => null,

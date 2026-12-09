@@ -22,7 +22,6 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $prenom
  * @property string $email
  * @property string|null $photo
- * @property string $telephone
  * @property string $mdp
  * @property Carbon|null $email_verified_at
  * @property string|null $two_factor_secret
