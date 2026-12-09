@@ -51,6 +51,4 @@ trait ProfileValidationRules
                 : Rule::unique(Professeur::class)->ignore($professeurId, 'id_prof'),
         ];
     }
-
-
 }
