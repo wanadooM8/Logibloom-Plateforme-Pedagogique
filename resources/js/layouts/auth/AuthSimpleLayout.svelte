@@ -1,7 +1,7 @@
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
     import type { Snippet } from 'svelte';
-    import Logo from '@/components/Logo.svelte';
+    import Logo from '@/components/AppLogo.svelte';
     import { home } from '@/routes';
 
     let {
@@ -17,9 +17,11 @@
 
 <main class="auth-shell">
     <section class="auth-panel">
-        <Link href={home()} class="auth-logo" aria-label="LogiBloom, accueil">
-            <Logo />
-        </Link>
+        <div class="auth-logo-container">
+            <Link href={home()} class="auth-logo" aria-label="LogiBloom, accueil">
+                <Logo />
+            </Link>
+        </div>
 
         <div class="auth-content">
             {#if title || description}
@@ -84,9 +86,15 @@
 
     .auth-logo {
         display: inline-flex;
-        align-self: flex-start;
+        align-self: center;
         color: inherit;
         text-decoration: none;
+    }
+
+    .auth-logo-container {
+        display: flex;
+        justify-content: center;
+        width: 100%;
     }
 
     .auth-logo :global(.logo) {
@@ -95,12 +103,18 @@
         --lb-brand: #222956;
     }
 
-    .auth-logo :global(.logo svg) {
-        width: 2.75rem;
+    .auth-logo :global(.logo-emblem) {
+        width: 4rem;
+        height: auto;
     }
 
-    .auth-logo :global(.logo span) {
-        font-size: 1.5rem;
+    .auth-logo :global(.logo-gears) {
+        width: 2.875rem;
+        height: auto;
+    }
+
+    .auth-logo :global(.logo-wordmark) {
+        font-size: 2.1rem;
     }
 
     .auth-content {

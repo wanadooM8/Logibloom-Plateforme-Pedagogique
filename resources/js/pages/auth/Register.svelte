@@ -3,7 +3,7 @@
     import AppHead from "@/components/AppHead.svelte";
     import Eye from "@lucide/svelte/icons/eye";
     import EyeOff from "@lucide/svelte/icons/eye-off";
-    import Logo from "@/components/Logo.svelte";
+    import AppLogo from "@/components/AppLogo.svelte";
     import { home } from "@/routes";
 
     let showPassword = $state(false);
@@ -48,13 +48,13 @@
         class="w-full max-w-[480px] flex flex-col gap-6 rounded-2xl bg-[#f4f6fb] p-6 sm:p-8 shadow-xl"
     >
         <!-- Logo et nom de l'application -->
-        <div class="flex items-center gap-3">
+        <div class="flex w-full items-center justify-center gap-3">
             <Link
                 href={home()}
                 class="register-logo"
                 aria-label="LogiBloom, accueil"
             >
-                <Logo />
+                <AppLogo />
             </Link>
         </div>
 
@@ -146,10 +146,15 @@
                     --lb-brand: #222956;
                 }
 
-                .register-logo :global(.logo svg) {
+                .register-logo :global(.logo-emblem) {
                     width: 2.75rem;
+                    height: auto;
                 }
-                .register-logo :global(.logo span) {
+                .register-logo :global(.logo-gears) {
+                    width: 2.125rem;
+                    height: auto;
+                }
+                .register-logo :global(.logo-wordmark) {
                     font-size: 1.5rem;
                 }
             </style>
