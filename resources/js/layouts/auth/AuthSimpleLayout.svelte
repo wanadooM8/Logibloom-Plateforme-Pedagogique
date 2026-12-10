@@ -41,19 +41,6 @@
 </main>
 
 <style>
-    .auth-shell {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 100svh;
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        padding: clamp(1rem, 6vh, 3rem) clamp(0.75rem, 4vw, 1.5rem);
-        background: #063b29;
-        color: #0f172a;
-        font-family: var(--lb-font);
-    }
 
     .auth-panel {
         display: flex;
@@ -82,39 +69,6 @@
         --lb-primary: #353299;
         --lb-primary-hover: #2c2980;
         --lb-on-primary: #fff;
-    }
-
-    .auth-logo {
-        display: inline-flex;
-        align-self: center;
-        color: inherit;
-        text-decoration: none;
-    }
-
-    .auth-logo-container {
-        display: flex;
-        justify-content: center;
-        width: 100%;
-    }
-
-    .auth-logo :global(.logo) {
-        gap: 0.75rem;
-        color: #222956;
-        --lb-brand: #222956;
-    }
-
-    .auth-logo :global(.logo-emblem) {
-        width: 4rem;
-        height: auto;
-    }
-
-    .auth-logo :global(.logo-gears) {
-        width: 2.875rem;
-        height: auto;
-    }
-
-    .auth-logo :global(.logo-wordmark) {
-        font-size: 2.1rem;
     }
 
     .auth-content {
