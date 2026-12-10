@@ -16,8 +16,6 @@ return new class extends Migration
             $table->string('pilier_cognitif');
             $table->string('nom');
             $table->text('description')->nullable();
-            $table->date('cree_le');
-            $table->date('modifie_le')->nullable();
             $table->foreignId('professeur_id')->constrained('professeurs');
             $table->timestamps();
         });
