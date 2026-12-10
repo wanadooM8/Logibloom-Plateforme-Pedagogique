@@ -38,3 +38,34 @@
     --lb-panel: #06281f;
     color-scheme: dark;
 }
+
+/* Classes et tokens de la page vitrine (Welcome) */
+.lb-welcome {
+    --border-hairline: rgba(26, 29, 36, 0.08);
+    --border-strong: rgba(26, 29, 36, 0.16);
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    font-family: 'Source Sans 3', var(--lb-font);
+}
+
+.lb-welcome .tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+.lb-welcome .hairline {
+    border-color: var(--border-hairline);
+}
+
+.lb-welcome .hairline-strong {
+    border-color: var(--border-strong);
+}
+
+.lb-welcome .ui-transition {
+    transition-property: color, background-color, border-color, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+}
+
+.lb-welcome :focus-visible {
+    outline: 2px solid #13947e;
+    outline-offset: 2px;
+}

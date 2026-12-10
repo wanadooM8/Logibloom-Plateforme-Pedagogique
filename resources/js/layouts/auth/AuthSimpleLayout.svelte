@@ -1,7 +1,7 @@
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
     import type { Snippet } from 'svelte';
-    import Logo from '@/components/Logo.svelte';
+    import Logo from '@/components/AppLogo.svelte';
     import { home } from '@/routes';
 
     let {
@@ -17,9 +17,11 @@
 
 <main class="auth-shell">
     <section class="auth-panel">
-        <Link href={home()} class="auth-logo" aria-label="LogiBloom, accueil">
-            <Logo />
-        </Link>
+        <div class="auth-logo-container">
+            <Link href={home()} class="auth-logo" aria-label="LogiBloom, accueil">
+                <Logo />
+            </Link>
+        </div>
 
         <div class="auth-content">
             {#if title || description}
@@ -39,19 +41,6 @@
 </main>
 
 <style>
-    .auth-shell {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 100svh;
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        padding: clamp(1rem, 6vh, 3rem) clamp(0.75rem, 4vw, 1.5rem);
-        background: #063b29;
-        color: #0f172a;
-        font-family: var(--lb-font);
-    }
 
     .auth-panel {
         display: flex;
@@ -80,27 +69,6 @@
         --lb-primary: #353299;
         --lb-primary-hover: #2c2980;
         --lb-on-primary: #fff;
-    }
-
-    .auth-logo {
-        display: inline-flex;
-        align-self: flex-start;
-        color: inherit;
-        text-decoration: none;
-    }
-
-    .auth-logo :global(.logo) {
-        gap: 0.75rem;
-        color: #222956;
-        --lb-brand: #222956;
-    }
-
-    .auth-logo :global(.logo svg) {
-        width: 2.75rem;
-    }
-
-    .auth-logo :global(.logo span) {
-        font-size: 1.5rem;
     }
 
     .auth-content {
