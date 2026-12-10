@@ -21,6 +21,7 @@ return new class extends Migration
             $table->timestamps();
             $table->timestamp("ended_at")->nullable();
             $table->foreignId("id_prof")->constrained("professeurs", "id_prof");
+            $table->foreignId("id_appr")->constrained("apprenants", "id_appr");
         });
     }
 
