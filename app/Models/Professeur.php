@@ -44,4 +44,8 @@ class Professeur extends Model
             'mot_de_passe' => 'hashed',
         ];
     }
+
+    public function matieres(){
+        return this->hasMany(Matiere::class, "id_matiere");
+    }
 }
