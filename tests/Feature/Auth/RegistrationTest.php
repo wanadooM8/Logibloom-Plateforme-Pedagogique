@@ -17,7 +17,6 @@ test('new users can register', function () {
     $response = $this->post(route('register.store'), [
         'nom' => 'Martin',
         'prenom' => 'Claire',
-        'telephone' => '06 12 34 56 78',
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
@@ -30,5 +29,4 @@ test('new users can register', function () {
 
     expect($professeur->nom)->toBe('Martin');
     expect($professeur->prenom)->toBe('Claire');
-    expect($professeur->telephone)->toBe('06 12 34 56 78');
 });

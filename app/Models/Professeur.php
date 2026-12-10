@@ -22,7 +22,6 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $prenom
  * @property string $email
  * @property string|null $photo
- * @property string $telephone
  * @property string $mdp
  * @property Carbon|null $email_verified_at
  * @property string|null $two_factor_secret
@@ -32,7 +31,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['nom', 'prenom', 'email', 'photo', 'telephone', 'mdp'])]
+#[Fillable(['nom', 'prenom', 'email', 'photo', 'mdp'])]
 #[Hidden(['mdp', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class Professeur extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {

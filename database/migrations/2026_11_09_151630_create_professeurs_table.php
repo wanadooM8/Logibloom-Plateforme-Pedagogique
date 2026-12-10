@@ -18,7 +18,6 @@ return new class extends Migration
             $table->string('prenom', 50);
             $table->string('email', 50)->unique();
             $table->string('photo')->nullable();
-            $table->string('telephone', 15);
             $table->string('mdp');
 
             // Colonnes de l'authentification

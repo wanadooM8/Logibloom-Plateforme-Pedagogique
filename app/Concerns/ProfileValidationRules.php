@@ -20,7 +20,7 @@ trait ProfileValidationRules
             'nom' => $this->nameRules(),
             'prenom' => $this->nameRules(),
             'email' => $this->emailRules($professeurId),
-            'telephone' => $this->telephoneRules(),
+            'photo' => ['nullable', 'string'],
         ];
     }
 
@@ -50,15 +50,5 @@ trait ProfileValidationRules
                 ? Rule::unique(Professeur::class)
                 : Rule::unique(Professeur::class)->ignore($professeurId, 'id_prof'),
         ];
-    }
-
-    /**
-     * Get the validation rules used to validate professeur phone numbers.
-     *
-     * @return array<int, Unique|ValidationRule|array<mixed>|string>
-     */
-    protected function telephoneRules(): array
-    {
-        return ['required', 'string', 'max:15'];
     }
 }
