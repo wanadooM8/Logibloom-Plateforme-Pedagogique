@@ -17,8 +17,8 @@
 
 <main class="auth-shell">
     <section class="auth-panel">
-        <div class="auth-logo-container">
-            <Link href={home()} class="auth-logo" aria-label="LogiBloom, accueil">
+        <div class="flex justify-center">
+            <Link href={home()} class="inline-flex" aria-label="LogiBloom, accueil">
                 <Logo />
             </Link>
         </div>
@@ -41,6 +41,20 @@
 </main>
 
 <style>
+
+    .auth-shell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: 100svh;
+        padding: clamp(1rem, 6vh, 3rem) clamp(0.75rem, 4vw, 1.5rem);
+        background: #063b29;
+        color: #0f172a;
+        font-family: var(--lb-font);
+    }
 
     .auth-panel {
         display: flex;
