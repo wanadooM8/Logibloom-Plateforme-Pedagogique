@@ -13,7 +13,8 @@ class Matiere extends Model
 
     protected $primaryKey = 'id_matiere';
 
-    protected $fillable = ['nom', 'description', 'etat', 'date_debut', 'estimation_duree', 'ended_at', 'id_prof', 'id_appr'];
+    protected $fillable = ['nom', 'description', 'etat', 'date_debut',
+        'estimation_duree', 'ended_at', 'id_prof', 'id_appr'];
 
     public function professeur()
     {
