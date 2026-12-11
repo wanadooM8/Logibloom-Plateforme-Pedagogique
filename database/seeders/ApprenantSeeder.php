@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Apprenant;
 use Illuminate\Database\Seeder;
-use App\Models\Apprenant;
 
 class ApprenantSeeder extends Seeder
 {
