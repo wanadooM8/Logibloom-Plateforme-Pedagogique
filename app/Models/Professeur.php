@@ -78,6 +78,11 @@ class Professeur extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return 'user_id';
     }
 
+    public function matieres()
+    {
+        return $this->hasMany(Matiere::class, 'id_prof', 'id_prof');
+    }
+
     public function getAuthPassword(): string
     {
         return $this->mdp;
