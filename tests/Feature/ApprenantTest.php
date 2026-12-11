@@ -152,5 +152,45 @@ test('la-visualisation-dun-apprenant-est-accessible-avec-inertia', function () {
 });
 
 
+/* Tests pour la modification d'un apprenant */
+
+test('la-modification-dun-apprenant-est-accessible', function () {
+    $apprenant = \App\Models\Apprenant::factory()->create();
+    $response = $this->get("/apprenants/{$apprenant->id_appr}/edit");
+    $response->assertStatus(200);
+});
+
+test('la-modification-dun-apprenant-est-accessible-avec-inertia', function () {
+    $apprenant = \App\Models\Apprenant::factory()->create();
+    $response = $this->get("/apprenants/{$apprenant->id_appr}/edit");
+    $response->assertInertia(fn ($page) => $page
+        ->component('apprenants/edit')
+        ->has('apprenant'));
+});
+
+test('la-modification-dun-apprenant-fonctionne-avec-inertia', function () {
+    $apprenant = \App\Models\Apprenant::factory()->create();
+    $updatedData = [
+        'nom' => 'Smith',
+        'prenom' => 'Jane',
+        'date_naiss' => '1995-05-15',
+        'niveau' => 'Intermédiaire',
+        'descriptif' => 'Une apprenante motivée.',
+        'accord_donnees' => true,
+        'enneagramme' => null,
+        'disc' => null,
+        'mdp' => bcrypt('newpassword'),
+    ];
+
+    $response = $this->put("/apprenants/{$apprenant->id_appr}", $updatedData);
+    $response->assertStatus(200);
+
+    $this->assertDatabaseHas('apprenants', [
+        'id_appr' => $apprenant->id_appr,
+        'nom' => 'Smith',
+        'prenom' => 'Jane',
+    ]);
+});
+
 
 
