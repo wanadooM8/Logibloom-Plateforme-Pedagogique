@@ -77,5 +77,63 @@ test('la-liste-des-apprenants-est-accessible-avec-inertia', function () {
 });
 
 
+/* Tests pour la création d'un apprenant */
+
+test('la-creation-dun-apprenant-est-accessible', function () {
+    $response = $this->get('/apprenants/create');
+    $response->assertStatus(200);
+});
+
+test('la-creation-dun-apprenant-est-accessible-avec-inertia', function () {
+    $response = $this->get('/apprenants/create');
+    $response->assertInertia(fn ($page) => $page
+        ->component('apprenants/create'));
+});
+
+test('la-creation-dun-apprenant-fonctionne', function () {
+    $apprenantData = [
+        'nom' => 'Doe',
+        'prenom' => 'John',
+        'date_naiss' => '2000-01-01',
+        'niveau' => 'Débutant',
+        'descriptif' => 'Un apprenant motivé.',
+        'accord_donnees' => true,
+        'enneagramme' => null,
+        'disc' => null,
+        'mdp' => bcrypt('password'),
+    ];
+
+    $response = $this->post('/apprenants', $apprenantData);
+    $response->assertStatus(201);
+
+    $this->assertDatabaseHas('apprenants', [
+        'nom' => 'Doe',
+        'prenom' => 'John',
+    ]);
+});
+
+test('la-creation-dun-apprenant-fonctionne-avec-inertia', function () {
+    $apprenantData = [
+        'nom' => 'Doe',
+        'prenom' => 'John',
+        'date_naiss' => '2000-01-01',
+        'niveau' => 'Débutant',
+        'descriptif' => 'Un apprenant motivé.',
+        'accord_donnees' => true,
+        'enneagramme' => null,
+        'disc' => null,
+        'mdp' => bcrypt('password'),
+    ];
+
+    $response = $this->post('/apprenants', $apprenantData);
+    $response->assertStatus(201);
+
+    $this->assertDatabaseHas('apprenants', [
+        'nom' => 'Doe',
+        'prenom' => 'John',
+    ]);
+});
+
+
 
 
