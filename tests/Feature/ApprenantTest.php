@@ -135,5 +135,22 @@ test('la-creation-dun-apprenant-fonctionne-avec-inertia', function () {
 });
 
 
+/* Tests pour la visualisation d'un apprenant */
+
+test('la-visualisation-dun-apprenant-est-accessible', function () {
+    $apprenant = \App\Models\Apprenant::factory()->create();
+    $response = $this->get("/apprenants/{$apprenant->id_appr}");
+    $response->assertStatus(200);
+});
+
+test('la-visualisation-dun-apprenant-est-accessible-avec-inertia', function () {
+    $apprenant = \App\Models\Apprenant::factory()->create();
+    $response = $this->get("/apprenants/{$apprenant->id_appr}");
+    $response->assertInertia(fn ($page) => $page
+        ->component('apprenants/show')
+        ->has('apprenant'));
+});
+
+
 
 
