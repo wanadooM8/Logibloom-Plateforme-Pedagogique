@@ -216,5 +216,68 @@ test('la-suppression-dun-apprenant-fonctionne-avec-inertia', function () {
 });
 
 
+/* Tests pour les données invalides */
+
+test('la-creation-dun-apprenant-invalide-renvoie-une-erreur', function () {
+    $invalidData = [
+        'nom' => '',
+        'prenom' => '',
+        'date_naiss' => 'invalid-date',
+        'niveau' => '',
+        'descriptif' => '',
+        'accord_donnees' => 'not-a-boolean',
+    ];
+
+    $response = $this->post('/apprenants', $invalidData);
+    $response->assertStatus(422);
+});
+
+test('la-modification-dun-apprenant-invalide-renvoie-une-erreur', function () {
+    $apprenant = \App\Models\Apprenant::factory()->create();
+    $invalidData = [
+        'nom' => '',
+        'prenom' => '',
+        'date_naiss' => 'invalid-date',
+        'niveau' => '',
+        'descriptif' => '',
+        'accord_donnees' => 'not-a-boolean',
+    ];
+
+    $response = $this->put("/apprenants/{$apprenant->id_appr}", $invalidData);
+    $response->assertStatus(422);
+});
+
+test('la-suppression-dun-apprenant-inexistant-renvoie-une-erreur', function () {
+    $response = $this->delete('/apprenants/999999');
+    $response->assertStatus(404);
+});
+
+test('la-visualisation-dun-apprenant-inexistant-renvoie-une-erreur', function () {
+    $response = $this->get('/apprenants/999999');
+    $response->assertStatus(404);
+});
+
+test('la-modification-dun-apprenant-inexistant-renvoie-une-erreur', function () {
+    $updatedData = [
+        'nom' => 'Smith',
+        'prenom' => 'Jane',
+        'date_naiss' => '1995-05-15',
+        'niveau' => 'Intermédiaire',
+        'descriptif' => 'Une apprenante motivée.',
+        'accord_donnees' => true,
+        'enneagramme' => null,
+        'disc' => null,
+        'mdp' => bcrypt('newpassword'),
+    ];
+
+    $response = $this->put('/apprenants/999999', $updatedData);
+    $response->assertStatus(404);
+});
+
+test('l-affichage-dun-identifiant-inexistant-renvoie-une-erreur', function () {
+    $response = $this->get('/apprenants/999999');
+    $response->assertStatus(404);
+});
+
 
 
