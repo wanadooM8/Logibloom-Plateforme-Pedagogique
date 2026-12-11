@@ -1,0 +1,64 @@
+<?php
+
+
+/* Tests pour les colonnes de la table apprenants */
+
+test('la-table-apprenant-a-les-bonnes-colonnes', function () {
+    $this->assertTrue(Schema::hasColumns('apprenants', [
+        'id_appr',
+        'nom',
+        'prenom',
+        'date_naiss',
+        'niveau',
+        'descriptif',
+        'accord_donnees',
+        'enneagramme',
+        'disc',
+        'mdp',
+    ]));
+});
+
+test('la-table-apprenant-a-les-bonnes-relations', function () {
+    $apprenant = \App\Models\Apprenant::factory()->create();
+    $this->assertInstanceOf(\Illuminate\Database\Eloquent\Collection::class, $apprenant->formations);
+});
+
+
+/* Tests pour la clé primaire de la table apprenants */
+
+test('la-cle-primaire-de-la-table-apprenant-est-id_appr', function () {
+    $primaryKey = (new \App\Models\Apprenant())->getKeyName();
+    $this->assertEquals('id_appr', $primaryKey);
+});
+
+test('la-cle-primaire-de-la-table-apprenant-est-auto-increment', function () {
+    $isAutoIncrementing = (new \App\Models\Apprenant())->getIncrementing();
+    $this->assertTrue($isAutoIncrementing);
+});
+
+test('la-cle-primaire-de-la-table-apprenant-est-de-type-entier', function () {
+    $keyType = (new \App\Models\Apprenant())->getKeyType();
+    $this->assertEquals('int', $keyType);
+});
+
+test('la-cle-primaire-de-la-table-apprenant-est-remplie-automatiquement', function () {
+    $apprenant = \App\Models\Apprenant::factory()->create();
+    $this->assertNotNull($apprenant->id_appr);
+});
+
+test('la-cle-primaire-de-la-table-apprenant-est-unique', function () {
+    $apprenant1 = \App\Models\Apprenant::factory()->create();
+    $apprenant2 = \App\Models\Apprenant::factory()->create();
+    $this->assertNotEquals($apprenant1->id_appr, $apprenant2->id_appr);
+});
+
+
+/* Tests pour le mot de passe de la table apprenants */
+
+test('le-mot-de-passe-de-la-table-apprenant-est-cache', function () {
+    $apprenant = \App\Models\Apprenant::factory()->create();
+    $this->assertArrayNotHasKey('mdp', $apprenant->toArray());
+});
+
+
+

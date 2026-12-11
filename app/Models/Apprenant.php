@@ -37,7 +37,7 @@ class Apprenant extends Model
      *
      * @var string
      */
-    protected $primaryKey = 'id_prof';
+    protected $primaryKey = 'id_appr';
 
     /**
      * Get the attributes that should be cast.
