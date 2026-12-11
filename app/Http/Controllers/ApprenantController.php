@@ -33,18 +33,31 @@ class ApprenantController extends Controller
      */
     public function store(Request $request)
     {
-        $new_apprenant = $request->validate([
-            'nom' => 'required|string|max:255',
-            'prenom' => 'required|string|max:255',
-            'date_naiss' => 'required|date',
-            'niveau' => 'required|string|max:255',
-            'descriptif' => 'required|string|max:255',
-            'accord_donnees' => 'required|boolean',
-            'enneagramme' => 'nullable|string|max:255',
-            'disc' => 'nullable|string|max:255',
-            'mdp' => 'nullable|string|max:255',
+        $data = $request->validate([
+            'prenom'             => 'required|string|max:255',
+            'nom'                => 'required|string|max:255',
+            'classe'             => 'required|string|max:255',
+            'date_naiss'         => 'required|date|before:today',
+            'accord_responsable' => 'required|in:oui',
+            'methode_profil'     => 'nullable|in:DISC,Ennéagramme',
+            'type_profil'        => 'nullable|string|max:255',
+            'descriptif'         => 'nullable|string|max:255',
         ]);
-        return Apprenant::create($new_apprenant);
+
+        Apprenant::create([
+            'nom'            => $data['nom'],
+            'prenom'         => $data['prenom'],
+            'niveau'         => $data['classe'],
+            'date_naiss'     => $data['date_naiss'],
+            'descriptif'     => $data['descriptif'] ?? '',
+            'accord_donnees' => true,
+            'disc'           => $data['methode_profil'] === 'DISC' ? $data['type_profil'] : null,
+            'enneagramme'    => $data['methode_profil'] === 'Ennéagramme' ? $data['type_profil'] : null,
+        ]);
+
+        return $request->boolean('inscrire_un_autre')
+            ? redirect()->route('apprenants.create')
+            : redirect()->route('apprenants.index');
     }
 
     /**
