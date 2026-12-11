@@ -193,4 +193,28 @@ test('la-modification-dun-apprenant-fonctionne-avec-inertia', function () {
 });
 
 
+/* Tests pour la suppression d'un apprenant */
+
+test('la-suppression-dun-apprenant-fonctionne', function () {
+    $apprenant = \App\Models\Apprenant::factory()->create();
+    $response = $this->delete("/apprenants/{$apprenant->id_appr}");
+    $response->assertStatus(200);
+
+    $this->assertDatabaseMissing('apprenants', [
+        'id_appr' => $apprenant->id_appr,
+    ]);
+});
+
+test('la-suppression-dun-apprenant-fonctionne-avec-inertia', function () {
+    $apprenant = \App\Models\Apprenant::factory()->create();
+    $response = $this->delete("/apprenants/{$apprenant->id_appr}");
+    $response->assertStatus(200);
+
+    $this->assertDatabaseMissing('apprenants', [
+        'id_appr' => $apprenant->id_appr,
+    ]);
+});
+
+
+
 
