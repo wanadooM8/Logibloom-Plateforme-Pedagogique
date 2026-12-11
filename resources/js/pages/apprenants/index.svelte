@@ -94,7 +94,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
-                    {#each apprenants as apprenant (apprenant.id)}
+                    {#each apprenants as apprenant (apprenant.id_appr)}
                         {@const matieres = apprenant.matieres ?? []}
                         {@const avancement = apprenant.avancement ?? 0}
                         <tr class="hover:bg-slate-50">
@@ -104,7 +104,7 @@
                                     <input
                                         type="checkbox"
                                         class="h-4 w-4 rounded border-slate-400 accent-indigo-800"
-                                        value={apprenant.id}
+                                        value={apprenant.id_appr}
                                         bind:group={selection}
                                     />
                                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-800">
@@ -152,7 +152,7 @@
                             <!-- Action -->
                             <td class="px-5 py-3 text-right">
                                 <Link
-                                    href={`/apprenants/${apprenant.id}`}
+                                    href={`/apprenants/${apprenant.id_appr}`}
                                     class="inline-block rounded-md border border-indigo-800 px-4 py-2 text-xs font-semibold text-indigo-900 hover:bg-indigo-50"
                                 >
                                     Voir la fiche
