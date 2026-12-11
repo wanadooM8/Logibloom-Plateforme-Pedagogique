@@ -85,6 +85,27 @@
         --lb-on-primary: #fff;
     }
 
+    .auth-logo {
+        display: inline-flex;
+        align-self: flex-start;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .auth-logo :global(.logo) {
+        gap: 0.75rem;
+        color: #222956;
+        --lb-brand: #222956;
+    }
+
+    .auth-logo :global(.logo svg) {
+        width: 2.75rem;
+    }
+
+    .auth-logo :global(.logo span) {
+        font-size: 1.5rem;
+    }
+
     .auth-content {
         display: flex;
         flex-direction: column;

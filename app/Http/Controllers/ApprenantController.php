@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Apprenant;
 use Illuminate\Http\Request;
 use App\Models\Apprenant;
 use Inertia\Inertia;
@@ -105,6 +106,7 @@ class ApprenantController extends Controller
     {
         $apprenant = Apprenant::findOrFail($id);
         $apprenant->delete();
+
         return response()->json(['message' => 'Apprenant supprimé avec succès']);
     }
 }

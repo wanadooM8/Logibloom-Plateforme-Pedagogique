@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class MatiereFactory extends Factory
 {
+    protected $model = Matiere::class;
+
     /**
      * Define the model's default state.
      *
@@ -17,14 +19,13 @@ class MatiereFactory extends Factory
      */
     public function definition(): array
     {
-        protected $model = Matiere::class;
         return [
-            "nom" => $this->faker->name(),
-            "description" => $this->faker->text(),
-            "etat" => $this->faker->word(),
-            "created_at" => $this->faker->date(),
-            "updated_at" => $this->faker->date(),
-            "ended_at" => $this->faker->date(),
+            'nom' => $this->faker->name(),
+            'description' => $this->faker->text(),
+            'etat' => $this->faker->word(),
+            'created_at' => $this->faker->date(),
+            'updated_at' => $this->faker->date(),
+            'ended_at' => $this->faker->date(),
         ];
     }
 }
