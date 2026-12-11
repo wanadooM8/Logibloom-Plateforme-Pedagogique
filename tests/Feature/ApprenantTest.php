@@ -62,3 +62,20 @@ test('le-mot-de-passe-de-la-table-apprenant-est-cache', function () {
 
 
 
+/* Tests pour la liste des apprenants */
+
+test('la-liste-des-apprenants-est-accessible', function () {
+    $response = $this->get('/apprenants');
+    $response->assertStatus(200);
+});
+
+test('la-liste-des-apprenants-est-accessible-avec-inertia', function () {
+    $response = $this->get('/apprenants');
+    $response->assertInertia(fn ($page) => $page
+        ->component('apprenants/index')
+        ->has('apprenants'));
+});
+
+
+
+
