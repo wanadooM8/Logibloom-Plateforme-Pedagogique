@@ -66,7 +66,7 @@ class Professeur extends Authenticatable implements MustVerifyEmail, PasskeyUser
         ];
     }
 
-    /** 
+    /**
      * Clé étrangère utilisée par défaut dans les relations du professeur.
      *
      * Le package passkeys stocke le propriétaire dans une colonne `user_id`,
@@ -82,6 +82,7 @@ class Professeur extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->hasMany(Matiere::class, 'id_prof', 'id_prof');
     }
+
     public function getAuthPassword(): string
     {
         return $this->mdp;

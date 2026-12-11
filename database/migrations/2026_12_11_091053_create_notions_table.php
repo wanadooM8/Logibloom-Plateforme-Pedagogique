@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id('id_notion');
             $table->string('nom');
             $table->text('description');
-            $table->float('coef_progression', 10, 2);
+            $table->decimal('coef_progression', 10, 2);
             $table->text('commentaire')->nullable();
             $table->foreignId('matiere_id')->constrained('matieres', 'id_matiere');
             $table->foreignId('notion_id')->nullable()->constrained('notions', 'id_notion');

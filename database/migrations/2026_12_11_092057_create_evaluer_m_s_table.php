@@ -10,9 +10,9 @@ return new class extends Migration
     {
         Schema::create('evaluer_m_s', function (Blueprint $table) {
             $table->id();
-            $table->float('max_note', 10, 2);
-            $table->float('note', 10, 2);
-            $table->float('coef', 10, 2);
+            $table->decimal('max_note', 10, 2);
+            $table->decimal('note', 10, 2);
+            $table->decimal('coef', 10, 2);
             $table->text('commentaire')->nullable();
             $table->foreignId('apprenant_id')->constrained('apprenants', 'id_appr');
             $table->foreignId('metrique_id')->constrained('metriques', 'id_metrique');

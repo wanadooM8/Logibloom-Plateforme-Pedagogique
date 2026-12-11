@@ -12,16 +12,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('matieres', function (Blueprint $table) {
-            $table->id("id_matiere");
-            $table->string("nom");
-            $table->string("description");
-            $table->string("etat");
-            $table->date("date_debut");
-            $table->float("estimation_duree");
+            $table->id('id_matiere');
+            $table->string('nom');
+            $table->string('description');
+            $table->string('etat');
+            $table->date('date_debut');
+            $table->float('estimation_duree');
             $table->timestamps();
-            $table->timestamp("ended_at")->nullable();
-            $table->foreignId("id_prof")->constrained("professeurs", "id_prof");
-            $table->foreignId("id_appr")->constrained("apprenants", "id_appr");
+            $table->timestamp('ended_at')->nullable();
+            $table->foreignId('id_prof')->constrained('professeurs', 'id_prof');
+            $table->foreignId('id_appr')->constrained('apprenants', 'id_appr');
         });
     }
 
