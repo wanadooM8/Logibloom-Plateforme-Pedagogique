@@ -32,7 +32,7 @@ class ApprenantFactory extends Factory
         return [
             'nom' => fake()->lastName(),
             'prenom' => fake()->firstName(),
-            'email' => fake()->unique()->safeEmail(),
+            //'email' => fake()->unique()->safeEmail(),
             'date_naiss' => fake()->date(),
             'niveau' => fake()->word(),
             'descriptif' => fake()->paragraph(),

@@ -2,7 +2,7 @@
 
 namespace App\Concerns;
 
-use App\Models\User;
+use App\Models\Professeur;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;
@@ -10,43 +10,45 @@ use Illuminate\Validation\Rules\Unique;
 trait ProfileValidationRules
 {
     /**
-     * Get the validation rules used to validate user profiles.
+     * Get the validation rules used to validate professeur profiles.
      *
      * @return array<string, array<int, Unique|ValidationRule|array<mixed>|string>>
      */
-    protected function profileRules(?int $userId = null): array
+    protected function profileRules(?int $professeurId = null): array
     {
         return [
-            'name' => $this->nameRules(),
-            'email' => $this->emailRules($userId),
+            'nom' => $this->nameRules(),
+            'prenom' => $this->nameRules(),
+            'email' => $this->emailRules($professeurId),
+            'photo' => ['nullable', 'string'],
         ];
     }
 
     /**
-     * Get the validation rules used to validate user names.
+     * Get the validation rules used to validate a last name or first name.
      *
      * @return array<int, Unique|ValidationRule|array<mixed>|string>
      */
     protected function nameRules(): array
     {
-        return ['required', 'string', 'max:255'];
+        return ['required', 'string', 'max:50'];
     }
 
     /**
-     * Get the validation rules used to validate user emails.
+     * Get the validation rules used to validate professeur emails.
      *
      * @return array<int, Unique|ValidationRule|array<mixed>|string>
      */
-    protected function emailRules(?int $userId = null): array
+    protected function emailRules(?int $professeurId = null): array
     {
         return [
             'required',
             'string',
             'email',
-            'max:255',
-            $userId === null
-                ? Rule::unique(User::class)
-                : Rule::unique(User::class)->ignore($userId),
+            'max:50',
+            $professeurId === null
+                ? Rule::unique(Professeur::class)
+                : Rule::unique(Professeur::class)->ignore($professeurId, 'id_prof'),
         ];
     }
 }

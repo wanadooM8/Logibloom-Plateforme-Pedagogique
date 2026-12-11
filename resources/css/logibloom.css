@@ -1,0 +1,71 @@
+/* Design tokens LogiBloom : thème clair par défaut, thème sombre via .dark */
+:root {
+    --lb-bg: #f6f7fb;
+    --lb-surface: #ffffff;
+    --lb-text: #1a1b2e;
+    --lb-muted: #4a4f6a;
+    --lb-border: #8a90ab;
+    --lb-divider: #dfe2ee;
+    --lb-brand: #37319f;
+    --lb-primary: #37319f;
+    --lb-primary-hover: #2b2680;
+    --lb-on-primary: #ffffff;
+    --lb-error: #b91c1c;
+    --lb-error-bg: #fde2e2;
+    --lb-focus: #6d63f5;
+    --lb-panel: #0a3d31;
+    --lb-radius: 0.6rem;
+    --lb-font:
+        'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto,
+        sans-serif;
+    color-scheme: light;
+}
+
+:root.dark {
+    --lb-bg: #0e1018;
+    --lb-surface: #171a26;
+    --lb-text: #eceefa;
+    --lb-muted: #aab0cb;
+    --lb-border: #626a8c;
+    --lb-divider: #2a2f44;
+    --lb-brand: #b4afff;
+    --lb-primary: #a8a3ff;
+    --lb-primary-hover: #c0bcff;
+    --lb-on-primary: #15123a;
+    --lb-error: #ff9a9a;
+    --lb-error-bg: #3b1619;
+    --lb-focus: #a8a3ff;
+    --lb-panel: #06281f;
+    color-scheme: dark;
+}
+
+/* Classes et tokens de la page vitrine (Welcome) */
+.lb-welcome {
+    --border-hairline: rgba(26, 29, 36, 0.08);
+    --border-strong: rgba(26, 29, 36, 0.16);
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    font-family: 'Source Sans 3', var(--lb-font);
+}
+
+.lb-welcome .tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+.lb-welcome .hairline {
+    border-color: var(--border-hairline);
+}
+
+.lb-welcome .hairline-strong {
+    border-color: var(--border-strong);
+}
+
+.lb-welcome .ui-transition {
+    transition-property: color, background-color, border-color, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+}
+
+.lb-welcome :focus-visible {
+    outline: 2px solid #13947e;
+    outline-offset: 2px;
+}

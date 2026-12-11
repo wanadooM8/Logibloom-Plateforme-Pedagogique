@@ -1,442 +1,1385 @@
 <script lang="ts">
     import { Link, page } from '@inertiajs/svelte';
     import AppHead from '@/components/AppHead.svelte';
+    import AppLogo from '@/components/AppLogo.svelte';
     import { toUrl } from '@/lib/utils';
-    import { dashboard, login } from '@/routes';
-    import { register } from '@/routes';
+    import { dashboard, home, login, register } from '@/routes';
+
+    type ContextMode = 'regular' | 'difficult';
+
+    interface SubjectScore {
+        name: string;
+        score: string;
+        pct: number;
+    }
+
+    interface StudentModeData {
+        polygonPoints: string;
+        dots: { cx: number; cy: number }[];
+        values: {
+            comprehension: string;
+            methode: string;
+            regularite: string;
+            raisonnement: string;
+            expression: string;
+        };
+        average: string;
+        subjects: SubjectScore[];
+        noteTitle: string;
+        noteTag: string;
+        noteText: string;
+    }
+
+    const STUDENT_MODES: Record<ContextMode, StudentModeData> = {
+        regular: {
+            polygonPoints:
+                '165,57.8 230.6,114.7 208.2,195.5 121.7,195.5 91.5,112.1',
+            dots: [
+                { cx: 165, cy: 57.8 },
+                { cx: 230.6, cy: 114.7 },
+                { cx: 208.2, cy: 195.5 },
+                { cx: 121.7, cy: 195.5 },
+                { cx: 91.5, cy: 112.1 },
+            ],
+            values: {
+                comprehension: '85 / 100',
+                methode: '75 / 100',
+                regularite: '80 / 100',
+                raisonnement: '80 / 100',
+                expression: '84 / 100',
+            },
+            average: '14,6 / 20',
+            subjects: [
+                { name: 'Mathématiques', score: '15,0', pct: 75 },
+                { name: 'Français', score: '15,5', pct: 78 },
+                { name: 'Physique-Chimie', score: '12,5', pct: 63 },
+                { name: 'Histoire-Géographie', score: '14,0', pct: 70 },
+                { name: 'Anglais', score: '16,0', pct: 80 },
+            ],
+            noteTitle: 'Observation pédagogique',
+            noteTag: 'Rythme régulier',
+            noteText:
+                "Compréhension et expression solides sur l'ensemble des disciplines. Poursuivre le travail de justification étape par étape en mathématiques.",
+        },
+        difficult: {
+            polygonPoints:
+                '165,62.4 220.1,118.1 198.0,181.4 127.1,188.1 95.0,113.3',
+            dots: [
+                { cx: 165, cy: 62.4 },
+                { cx: 220.1, cy: 118.1 },
+                { cx: 198.0, cy: 181.4 },
+                { cx: 127.1, cy: 188.1 },
+                { cx: 95.0, cy: 113.3 },
+            ],
+            values: {
+                comprehension: '80 / 100',
+                methode: '63 / 100',
+                regularite: '61 / 100',
+                raisonnement: '70 / 100',
+                expression: '80 / 100',
+            },
+            average: '12,4 / 20',
+            subjects: [
+                { name: 'Mathématiques', score: '12,5', pct: 63 },
+                { name: 'Français', score: '13,5', pct: 68 },
+                { name: 'Physique-Chimie', score: '10,5', pct: 53 },
+                { name: 'Histoire-Géographie', score: '12,0', pct: 60 },
+                { name: 'Anglais', score: '13,5', pct: 68 },
+            ],
+            noteTitle: 'Période difficile déclarée',
+            noteTag: 'Fatigue et évaluations groupées',
+            noteText:
+                'Baisse temporaire de la régularité et de la méthode liée à quatre contrôles groupés cette semaine. La compréhension de fond reste intacte.',
+        },
+    };
 
     const auth = $derived(page.props.auth);
+    let contextMode = $state<ContextMode>('regular');
+    let mobileMenuOpen = $state(false);
+
+    const currentMode = $derived(STUDENT_MODES[contextMode]);
+    const isDifficult = $derived(contextMode === 'difficult');
+
+    function closeMobileMenu() {
+        mobileMenuOpen = false;
+    }
 </script>
 
-<AppHead title="Welcome">
-    <link rel="preconnect" href="https://rsms.me/" />
-    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+<AppHead title="LogiBloom — Suivi pédagogique et piliers cognitifs">
+    <meta
+        name="description"
+        content="LogiBloom relie les résultats scolaires aux cinq piliers cognitifs et au contexte vécu pour accompagner élèves, enseignants et parents."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin="anonymous"
+    />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&display=swap"
+        rel="stylesheet"
+    />
 </AppHead>
 
 <div
-    class="flex min-h-screen flex-col items-center bg-[#FDFDFC] p-6 text-[#1b1b18] lg:justify-center lg:p-8 dark:bg-[#0a0a0a]"
+    class="lb-welcome min-h-screen flex flex-col bg-[#F7F8F9] text-[#181C24] selection:bg-[#E7F5F2] selection:text-[#292673] antialiased"
 >
+    <!-- ==================== BARRE DE NAVIGATION FIXE (64px) ==================== -->
     <header
-        class="mb-6 w-full max-w-[335px] text-sm not-has-[nav]:hidden lg:max-w-4xl"
+        class="sticky top-0 z-40 bg-[#F7F8F9]/95 backdrop-blur-xs border-b hairline"
     >
-        <nav class="flex items-center justify-end gap-4">
-            {#if auth.user}
-                <Link
-                    href={toUrl(dashboard())}
-                    class="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
+        <div
+            class="max-w-[1280px] mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
+        >
+            <Link
+                href={toUrl(home())}
+                class="inline-flex items-center gap-3 rounded-[8px] py-1"
+                aria-label="LogiBloom — Accueil"
+            >
+                <AppLogo />
+            </Link>
+
+            <!-- Liens d'ancrage discrets au centre -->
+            <nav
+                class="hidden md:flex items-center gap-8"
+                aria-label="Navigation principale"
+            >
+                <a
+                    href="#demarche"
+                    class="text-[15px] font-medium text-[#4A5260] hover:text-[#292673] ui-transition"
                 >
-                    Dashboard
-                </Link>
-            {:else}
-                <Link
-                    href={toUrl(login())}
-                    class="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
+                    Démarche
+                </a>
+                <a
+                    href="#apercu"
+                    class="text-[15px] font-medium text-[#4A5260] hover:text-[#292673] ui-transition"
                 >
-                    Log in
-                </Link>
-                <Link
-                    href={toUrl(register())}
-                    class="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
+                    Aperçu élève
+                </a>
+                <a
+                    href="#profils"
+                    class="text-[15px] font-medium text-[#4A5260] hover:text-[#292673] ui-transition"
                 >
-                    Register
-                </Link>
-            {/if}
-        </nav>
+                    Profils
+                </a>
+            </nav>
+
+            <!-- Actions à droite -->
+            <div class="hidden sm:flex items-center gap-5">
+                {#if auth.user}
+                    <Link
+                        href={toUrl(dashboard())}
+                        class="px-4 py-2 text-[15px] font-medium text-white bg-[#13947E] hover:bg-[#0F7A68] rounded-[8px] ui-transition"
+                    >
+                        Tableau de bord
+                    </Link>
+                {:else}
+                    <Link
+                        href={toUrl(login())}
+                        class="text-[15px] font-medium text-[#4A5260] hover:text-[#292673] ui-transition"
+                    >
+                        Connexion
+                    </Link>
+                    <Link
+                        href={toUrl(register())}
+                        class="px-4 py-2 text-[15px] font-medium text-white bg-[#13947E] hover:bg-[#0F7A68] rounded-[8px] ui-transition"
+                    >
+                        Créer un compte
+                    </Link>
+                {/if}
+            </div>
+
+            <!-- Bouton menu mobile -->
+            <button
+                type="button"
+                onclick={() => (mobileMenuOpen = !mobileMenuOpen)}
+                class="sm:hidden p-2 rounded-[8px] text-[#4A5260] hover:text-[#292673] hover:bg-[#F0F2F5] ui-transition"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-menu"
+                aria-label="Ouvrir le menu"
+            >
+                <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M4 7h16M4 12h16M4 17h16"
+                    />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Menu mobile déroulant -->
+        {#if mobileMenuOpen}
+            <div
+                id="mobile-menu"
+                class="sm:hidden border-t hairline bg-white px-6 py-4 space-y-3"
+            >
+                <nav
+                    class="flex flex-col space-y-2"
+                    aria-label="Navigation mobile"
+                >
+                    <a
+                        href="#demarche"
+                        onclick={closeMobileMenu}
+                        class="py-1.5 text-[15px] font-medium text-[#4A5260] hover:text-[#292673]"
+                    >
+                        Démarche
+                    </a>
+                    <a
+                        href="#apercu"
+                        onclick={closeMobileMenu}
+                        class="py-1.5 text-[15px] font-medium text-[#4A5260] hover:text-[#292673]"
+                    >
+                        Aperçu élève
+                    </a>
+                    <a
+                        href="#profils"
+                        onclick={closeMobileMenu}
+                        class="py-1.5 text-[15px] font-medium text-[#4A5260] hover:text-[#292673]"
+                    >
+                        Profils
+                    </a>
+                </nav>
+                <div class="pt-3 border-t hairline flex items-center gap-3">
+                    {#if auth.user}
+                        <Link
+                            href={toUrl(dashboard())}
+                            class="flex-1 text-center py-2 text-[14px] font-medium text-white bg-[#13947E] hover:bg-[#0F7A68] rounded-[8px] ui-transition"
+                        >
+                            Tableau de bord
+                        </Link>
+                    {:else}
+                        <Link
+                            href={toUrl(login())}
+                            class="flex-1 text-center py-2 text-[14px] font-medium text-[#292673] bg-[#F7F8F9] hover:bg-[#F0F2F5] border hairline-strong rounded-[8px] ui-transition"
+                        >
+                            Connexion
+                        </Link>
+                        <Link
+                            href={toUrl(register())}
+                            class="flex-1 text-center py-2 text-[14px] font-medium text-white bg-[#13947E] hover:bg-[#0F7A68] rounded-[8px] ui-transition"
+                        >
+                            Créer un compte
+                        </Link>
+                    {/if}
+                </div>
+            </div>
+        {/if}
     </header>
-    <div
-        class="flex w-full items-center justify-center opacity-100 transition-opacity duration-750 lg:grow starting:opacity-0"
-    >
-        <main
-            class="flex w-full max-w-[335px] flex-col-reverse overflow-hidden rounded-lg lg:max-w-4xl lg:flex-row"
+
+    <main class="flex-1">
+        <!-- ==================== SECTION HÉRO ASYMÉTRIQUE ==================== -->
+        <section
+            class="pt-12 pb-16 lg:pt-20 lg:pb-24 px-6 lg:px-8 border-b hairline"
         >
             <div
-                class="flex-1 rounded-br-lg rounded-bl-lg bg-white p-6 pb-12 text-[13px] leading-5 shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] lg:rounded-tl-lg lg:rounded-br-none lg:p-20 dark:bg-[#161615] dark:text-[#EDEDEC] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]"
+                class="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
             >
-                <h1 class="mb-1 font-medium">Let's get started</h1>
-                <p class="mb-2 text-[#706f6c] dark:text-[#A1A09A]">
-                    Laravel has an incredibly rich ecosystem. <br />We suggest
-                    starting with the following.
-                </p>
-                <ul class="mb-4 flex flex-col lg:mb-6">
-                    <li
-                        class="relative flex items-center gap-4 py-2 before:absolute before:top-1/2 before:bottom-0 before:left-[0.4rem] before:border-l before:border-[#e3e3e0] dark:before:border-[#3E3E3A]"
+                <!-- Colonne éditoriale (5 colonnes) -->
+                <div class="lg:col-span-5 lg:pt-3">
+                    <div
+                        class="inline-flex items-center gap-2 text-[13px] font-medium text-[#4A5260] mb-5"
                     >
-                        <span class="relative bg-white py-1 dark:bg-[#161615]">
-                            <span
-                                class="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#e3e3e0] bg-[#FDFDFC] shadow-[0px_0px_1px_0px_rgba(0,0,0,0.03),0px_1px_2px_0px_rgba(0,0,0,0.06)] dark:border-[#3E3E3A] dark:bg-[#161615]"
+                        <span class="w-2 h-2 rounded-full bg-[#F7BE49]"></span>
+                        <span>Suivi pédagogique libre • Collège et lycée</span>
+                    </div>
+
+                    <h1
+                        class="text-[32px] sm:text-[40px] font-semibold text-[#292673] tracking-[-0.02em] leading-[1.15]"
+                    >
+                        Relier chaque résultat scolaire aux cinq piliers
+                        cognitifs et au contexte vécu
+                    </h1>
+
+                    <p
+                        class="mt-5 text-[17px] text-[#4A5260] leading-[1.6]"
+                    >
+                        LogiBloom accompagne les élèves, les enseignants et les
+                        parents dans l'analyse des apprentissages. Une note ne
+                        se lit plus seule : elle s'éclaire par les méthodes
+                        mobilisées et le rythme personnel de l'élève.
+                    </p>
+
+                    <div class="mt-8 flex flex-wrap items-center gap-3">
+                        {#if auth.user}
+                            <Link
+                                href={toUrl(dashboard())}
+                                class="px-5 py-3 text-[15px] font-medium text-white bg-[#13947E] hover:bg-[#0F7A68] rounded-[8px] ui-transition"
                             >
-                                <span
-                                    class="h-1.5 w-1.5 rounded-full bg-[#dbdbd7] dark:bg-[#3E3E3A]"
-                                ></span>
-                            </span>
-                        </span>
-                        <span>
-                            Read the
-                            <a
-                                href="https://laravel.com/docs"
-                                target="_blank"
-                                class="ml-1 inline-flex items-center space-x-1 font-medium text-[#f53003] underline underline-offset-4 dark:text-[#FF4433]"
+                                Accéder à mon espace
+                            </Link>
+                        {:else}
+                            <Link
+                                href={toUrl(register())}
+                                class="px-5 py-3 text-[15px] font-medium text-white bg-[#13947E] hover:bg-[#0F7A68] rounded-[8px] ui-transition"
                             >
-                                <span>Documentation</span>
-                                <svg
-                                    width="10"
-                                    height="11"
-                                    viewBox="0 0 10 11"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    class="h-2.5 w-2.5"
-                                >
-                                    <path
-                                        d="M7.70833 6.95834V2.79167H3.54167M2.5 8L7.5 3.00001"
-                                        stroke="currentColor"
-                                        stroke-linecap="square"
-                                    />
-                                </svg>
-                            </a>
-                        </span>
-                    </li>
-                    <li
-                        class="relative flex items-center gap-4 py-2 before:absolute before:top-0 before:bottom-1/2 before:left-[0.4rem] before:border-l before:border-[#e3e3e0] dark:before:border-[#3E3E3A]"
+                                Créer un compte
+                            </Link>
+                        {/if}
+
+                    </div>
+
+                    <dl
+                        class="mt-10 pt-6 border-t hairline grid grid-cols-3 gap-4 tabular-nums"
                     >
-                        <span class="relative bg-white py-1 dark:bg-[#161615]">
-                            <span
-                                class="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#e3e3e0] bg-[#FDFDFC] shadow-[0px_0px_1px_0px_rgba(0,0,0,0.03),0px_1px_2px_0px_rgba(0,0,0,0.06)] dark:border-[#3E3E3A] dark:bg-[#161615]"
+                        <div>
+                            <dt class="text-[13px] text-[#737C8C]">
+                                Piliers suivis
+                            </dt>
+                            <dd
+                                class="mt-1 text-[20px] font-semibold text-[#292673]"
                             >
-                                <span
-                                    class="h-1.5 w-1.5 rounded-full bg-[#dbdbd7] dark:bg-[#3E3E3A]"
-                                ></span>
-                            </span>
-                        </span>
-                        <span>
-                            Watch video tutorials at
-                            <a
-                                href="https://laracasts.com"
-                                target="_blank"
-                                class="ml-1 inline-flex items-center space-x-1 font-medium text-[#f53003] underline underline-offset-4 dark:text-[#FF4433]"
+                                5 axes
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-[13px] text-[#737C8C]">
+                                Profils reliés
+                            </dt>
+                            <dd
+                                class="mt-1 text-[20px] font-semibold text-[#292673]"
                             >
-                                <span>Laracasts</span>
-                                <svg
-                                    width="10"
-                                    height="11"
-                                    viewBox="0 0 10 11"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    class="h-2.5 w-2.5"
-                                >
-                                    <path
-                                        d="M7.70833 6.95834V2.79167H3.54167M2.5 8L7.5 3.00001"
-                                        stroke="currentColor"
-                                        stroke-linecap="square"
-                                    />
-                                </svg>
-                            </a>
-                        </span>
-                    </li>
-                </ul>
-                <ul class="flex gap-3 text-sm leading-normal">
-                    <li>
-                        <a
-                            href="https://cloud.laravel.com"
-                            target="_blank"
-                            class="inline-block rounded-sm border border-black bg-[#1b1b18] px-5 py-1.5 text-sm leading-normal text-white hover:border-black hover:bg-black dark:border-[#eeeeec] dark:bg-[#eeeeec] dark:text-[#1C1C1A] dark:hover:border-white dark:hover:bg-white"
-                        >
-                            Deploy now
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            <div
-                class="bg-[#fff2f2] dark:bg-[#1D0002] relative lg:-ml-px -mb-px lg:mb-0 rounded-t-lg lg:rounded-t-none lg:rounded-r-lg aspect-[335/364] lg:aspect-auto w-full lg:w-[438px] shrink-0 overflow-hidden"
-            >
-                <!-- Laravel Logo -->
-                <svg
-                    class="w-full text-[#F53003] dark:text-[#F61500] transition-all translate-y-0 opacity-100 max-w-none duration-750 starting:opacity-0 motion-safe:starting:translate-y-6"
-                    viewBox="0 0 438 104"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                >
-                    <path
-                        d="M17.2036 -3H0V102.197H49.5189V86.7187H17.2036V-3Z"
-                        fill="currentColor"
-                    />
-                    <path
-                        d="M110.256 41.6337C108.061 38.1275 104.945 35.3731 100.905 33.3681C96.8667 31.3647 92.8016 30.3618 88.7131 30.3618C83.4247 30.3618 78.5885 31.3389 74.201 33.2923C69.8111 35.2456 66.0474 37.928 62.9059 41.3333C59.7643 44.7401 57.3198 48.6726 55.5754 53.1293C53.8287 57.589 52.9572 62.274 52.9572 67.1813C52.9572 72.1925 53.8287 76.8995 55.5754 81.3069C57.3191 85.7173 59.7636 89.6241 62.9059 93.0293C66.0474 96.4361 69.8119 99.1155 74.201 101.069C78.5885 103.022 83.4247 103.999 88.7131 103.999C92.8016 103.999 96.8667 102.997 100.905 100.994C104.945 98.9911 108.061 96.2359 110.256 92.7282V102.195H126.563V32.1642H110.256V41.6337ZM108.76 75.7472C107.762 78.4531 106.366 80.8078 104.572 82.8112C102.776 84.8161 100.606 86.4183 98.0637 87.6206C95.5202 88.823 92.7004 89.4238 89.6103 89.4238C86.5178 89.4238 83.7252 88.823 81.2324 87.6206C78.7388 86.4183 76.5949 84.8161 74.7998 82.8112C73.004 80.8078 71.6319 78.4531 70.6856 75.7472C69.7356 73.0421 69.2644 70.1868 69.2644 67.1821C69.2644 64.1758 69.7356 61.3205 70.6856 58.6154C71.6319 55.9102 73.004 53.5571 74.7998 51.5522C76.5949 49.5495 78.738 47.9451 81.2324 46.7427C83.7252 45.5404 86.5178 44.9396 89.6103 44.9396C92.7012 44.9396 95.5202 45.5404 98.0637 46.7427C100.606 47.9451 102.776 49.5487 104.572 51.5522C106.367 53.5571 107.762 55.9102 108.76 58.6154C109.756 61.3205 110.256 64.1758 110.256 67.1821C110.256 70.1868 109.756 73.0421 108.76 75.7472Z"
-                        fill="currentColor"
-                    />
-                    <path
-                        d="M242.805 41.6337C240.611 38.1275 237.494 35.3731 233.455 33.3681C229.416 31.3647 225.351 30.3618 221.262 30.3618C215.974 30.3618 211.138 31.3389 206.75 33.2923C202.36 35.2456 198.597 37.928 195.455 41.3333C192.314 44.7401 189.869 48.6726 188.125 53.1293C186.378 57.589 185.507 62.274 185.507 67.1813C185.507 72.1925 186.378 76.8995 188.125 81.3069C189.868 85.7173 192.313 89.6241 195.455 93.0293C198.597 96.4361 202.361 99.1155 206.75 101.069C211.138 103.022 215.974 103.999 221.262 103.999C225.351 103.999 229.416 102.997 233.455 100.994C237.494 98.9911 240.611 96.2359 242.805 92.7282V102.195H259.112V32.1642H242.805V41.6337ZM241.31 75.7472C240.312 78.4531 238.916 80.8078 237.122 82.8112C235.326 84.8161 233.156 86.4183 230.614 87.6206C228.07 88.823 225.251 89.4238 222.16 89.4238C219.068 89.4238 216.275 88.823 213.782 87.6206C211.289 86.4183 209.145 84.8161 207.35 82.8112C205.554 80.8078 204.182 78.4531 203.236 75.7472C202.286 73.0421 201.814 70.1868 201.814 67.1821C201.814 64.1758 202.286 61.3205 203.236 58.6154C204.182 55.9102 205.554 53.5571 207.35 51.5522C209.145 49.5495 211.288 47.9451 213.782 46.7427C216.275 45.5404 219.068 44.9396 222.16 44.9396C225.251 44.9396 228.07 45.5404 230.614 46.7427C233.156 47.9451 235.326 49.5487 237.122 51.5522C238.917 53.5571 240.312 55.9102 241.31 58.6154C242.306 61.3205 242.806 64.1758 242.806 67.1821C242.805 70.1868 242.305 73.0421 241.31 75.7472Z"
-                        fill="currentColor"
-                    />
-                    <path
-                        d="M438 -3H421.694V102.197H438V-3Z"
-                        fill="currentColor"
-                    />
-                    <path
-                        d="M139.43 102.197H155.735V48.2834H183.712V32.1665H139.43V102.197Z"
-                        fill="currentColor"
-                    />
-                    <path
-                        d="M324.49 32.1665L303.995 85.794L283.498 32.1665H266.983L293.748 102.197H314.242L341.006 32.1665H324.49Z"
-                        fill="currentColor"
-                    />
-                    <path
-                        d="M376.571 30.3656C356.603 30.3656 340.797 46.8497 340.797 67.1828C340.797 89.6597 356.094 104 378.661 104C391.29 104 399.354 99.1488 409.206 88.5848L398.189 80.0226C398.183 80.031 389.874 90.9895 377.468 90.9895C363.048 90.9895 356.977 79.3111 356.977 73.269H411.075C413.917 50.1328 398.775 30.3656 376.571 30.3656ZM357.02 61.0967C357.145 59.7487 359.023 43.3761 376.442 43.3761C393.861 43.3761 395.978 59.7464 396.099 61.0967H357.02Z"
-                        fill="currentColor"
-                    />
-                </svg>
+                                3 espaces
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-[13px] text-[#737C8C]">
+                                Hébergement
+                            </dt>
+                            <dd
+                                class="mt-1 text-[20px] font-semibold text-[#292673]"
+                            >
+                                RGPD UE
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
 
-                <!-- 13 -->
-                <svg
-                    class="w-[438px] max-w-none relative -mt-[6.6rem] -ml-8 lg:ml-0 [--stroke-color:#1B1B18] dark:[--stroke-color:#FF750F]"
-                    viewBox="0 0 440 392"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                >
-                    <g
-                        class="mix-blend-darken dark:mix-blend-normal transition-all delay-300 opacity-100 duration-750 starting:opacity-0 text-[#1B1B18] dark:text-black"
-                    >
-                        <mask
-                            id="path-1-mask"
-                            maskUnits="userSpaceOnUse"
-                            x="-0.328613"
-                            y="103"
-                            width="338"
-                            height="299"
-                            fill="black"
-                        >
-                            <rect
-                                fill="white"
-                                x="-0.328613"
-                                y="103"
-                                width="338"
-                                height="299"
-                            />
-                            <path
-                                d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z"
-                            />
-                            <path
-                                d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z"
-                            />
-                        </mask>
-                        <path
-                            d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z"
-                            fill="currentColor"
-                        />
-                        <path
-                            d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z"
-                            fill="currentColor"
-                        />
-                        <path
-                            d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z"
-                            stroke="var(--stroke-color)"
-                            stroke-width="2.4"
-                            mask="url(#path-1-mask)"
-                        />
-                        <path
-                            d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z"
-                            stroke="var(--stroke-color)"
-                            stroke-width="2.4"
-                            mask="url(#path-1-mask)"
-                        />
-                    </g>
-
-                    <g
-                        class="transition-all delay-400 opacity-100 duration-750 starting:opacity-0 motion-safe:starting:-translate-x-[26px] text-[#F3BEC7] dark:text-[#4B0600]"
-                    >
-                        <mask
-                            id="path-2-mask"
-                            maskUnits="userSpaceOnUse"
-                            x="25.3357"
-                            y="103"
-                            width="338"
-                            height="299"
-                            fill="black"
-                        >
-                            <rect
-                                fill="white"
-                                x="25.3357"
-                                y="103"
-                                width="338"
-                                height="299"
-                            />
-                            <path
-                                d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z"
-                            />
-                            <path
-                                d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z"
-                            />
-                        </mask>
-                        <path
-                            d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z"
-                            fill="currentColor"
-                        />
-                        <path
-                            d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z"
-                            fill="currentColor"
-                        />
-                        <path
-                            d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z"
-                            stroke="var(--stroke-color)"
-                            stroke-width="2.4"
-                            mask="url(#path-2-mask)"
-                        />
-                        <path
-                            d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z"
-                            stroke="var(--stroke-color)"
-                            stroke-width="2.4"
-                            mask="url(#path-2-mask)"
-                        />
-                    </g>
-
-                    <g
-                        class="mix-blend-color dark:mix-blend-hard-light transition-all delay-400 opacity-100 duration-750 starting:opacity-0 motion-safe:starting:-translate-x-[51px] text-[#F8B803] dark:text-[#391800]"
-                    >
-                        <mask
-                            id="path-3-mask"
-                            maskUnits="userSpaceOnUse"
-                            x="51"
-                            y="103"
-                            width="338"
-                            height="299"
-                            fill="black"
-                        >
-                            <rect
-                                fill="white"
-                                x="51"
-                                y="103"
-                                width="338"
-                                height="299"
-                            />
-                            <path
-                                d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z"
-                            />
-                            <path
-                                d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z"
-                            />
-                        </mask>
-                        <path
-                            d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z"
-                            fill="currentColor"
-                        />
-                        <path
-                            d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z"
-                            fill="currentColor"
-                        />
-                        <path
-                            d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z"
-                            stroke="var(--stroke-color)"
-                            stroke-width="2.4"
-                            mask="url(#path-3-mask)"
-                        />
-                        <path
-                            d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z"
-                            stroke="var(--stroke-color)"
-                            stroke-width="2.4"
-                            mask="url(#path-3-mask)"
-                        />
-                    </g>
-
-                    <g
-                        class="mix-blend-multiply dark:mix-blend-normal transition-all delay-400 opacity-100 duration-750 starting:opacity-0 motion-safe:starting:-translate-x-[78px] text-[#F3BEC7] dark:text-[#733000]"
-                    >
-                        <mask
-                            id="path-4-mask"
-                            maskUnits="userSpaceOnUse"
-                            x="76.6643"
-                            y="103"
-                            width="338"
-                            height="299"
-                            fill="black"
-                        >
-                            <rect
-                                fill="white"
-                                x="76.6643"
-                                y="103"
-                                width="338"
-                                height="299"
-                            />
-                            <path
-                                d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z"
-                            />
-                            <path
-                                d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z"
-                            />
-                        </mask>
-                        <path
-                            d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z"
-                            fill="currentColor"
-                        />
-                        <path
-                            d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z"
-                            fill="currentColor"
-                        />
-                        <path
-                            d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z"
-                            stroke="var(--stroke-color)"
-                            stroke-width="2.4"
-                            mask="url(#path-4-mask)"
-                        />
-                        <path
-                            d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z"
-                            stroke="var(--stroke-color)"
-                            stroke-width="2.4"
-                            mask="url(#path-4-mask)"
-                        />
-                    </g>
-
-                    <g
-                        class="mix-blend-hard-light transition-all delay-400 opacity-100 duration-750 starting:opacity-0 motion-safe:starting:-translate-x-[102px] text-[#F3BEC7] dark:text-[#4B0600]"
-                    >
-                        <mask
-                            id="path-5-mask"
-                            maskUnits="userSpaceOnUse"
-                            x="102.329"
-                            y="103"
-                            width="338"
-                            height="299"
-                            fill="black"
-                        >
-                            <rect
-                                fill="white"
-                                x="102.329"
-                                y="103"
-                                width="338"
-                                height="299"
-                            />
-                            <path
-                                d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z"
-                            />
-                            <path
-                                d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z"
-                            />
-                        </mask>
-                        <path
-                            d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z"
-                            fill="currentColor"
-                        />
-                        <path
-                            d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z"
-                            fill="currentColor"
-                        />
-                        <path
-                            d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z"
-                            stroke="var(--stroke-color)"
-                            stroke-width="2.4"
-                            mask="url(#path-5-mask)"
-                        />
-                        <path
-                            d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z"
-                            stroke="var(--stroke-color)"
-                            stroke-width="2.4"
-                            mask="url(#path-5-mask)"
-                        />
-                    </g>
-                </svg>
+                <!-- Colonne Carnet d'étude interactif (7 colonnes) -->
                 <div
-                    class="absolute inset-0 rounded-t-lg lg:rounded-t-none lg:rounded-r-lg shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]"
-                ></div>
+                    id="apercu"
+                    class="lg:col-span-7 bg-white rounded-[16px] border hairline-strong shadow-[0_1px_2px_rgba(24,28,36,0.04),0_8px_24px_rgba(24,28,36,0.06)] overflow-hidden"
+                >
+                    <!-- En-tête du carnet -->
+                    <div
+                        class="px-6 py-4 bg-[#F0F2F5]/80 border-b hairline flex flex-wrap items-center justify-between gap-4"
+                    >
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-9 h-9 rounded-[8px] bg-[#292673] text-white flex items-center justify-center text-[13px] font-semibold tabular-nums"
+                            >
+                                CL
+                            </div>
+                            <div>
+                                <div
+                                    class="text-[16px] font-semibold text-[#292673]"
+                                >
+                                    Camille Laurent · 3e B
+                                </div>
+                                <p class="text-[13px] text-[#4A5260]">
+                                    Carnet d'étude hebdomadaire — Trimestre 2
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Bascule interactive Rythme régulier / Période difficile déclarée -->
+                        <div
+                            class="inline-flex p-1 rounded-[8px] bg-[#F0F2F5] border hairline"
+                            role="group"
+                            aria-label="Sélectionner le contexte de suivi de l'élève"
+                        >
+                            <button
+                                type="button"
+                                onclick={() => (contextMode = 'regular')}
+                                aria-pressed={contextMode === 'regular'}
+                                class="px-3 py-1.5 rounded-[6px] text-[13px] font-medium ui-transition {contextMode ===
+                                'regular'
+                                    ? 'bg-white text-[#292673] border hairline'
+                                    : 'text-[#4A5260] hover:text-[#292673] border border-transparent'}"
+                            >
+                                Rythme régulier
+                            </button>
+                            <button
+                                type="button"
+                                onclick={() => (contextMode = 'difficult')}
+                                aria-pressed={contextMode === 'difficult'}
+                                class="px-3 py-1.5 rounded-[6px] text-[13px] font-medium ui-transition {contextMode ===
+                                'difficult'
+                                    ? 'bg-white text-[#292673] border hairline'
+                                    : 'text-[#4A5260] hover:text-[#292673] border border-transparent'}"
+                            >
+                                Période difficile déclarée
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Corps du carnet : Radar des 5 piliers + Relevé des matières sur 20 -->
+                    <div
+                        class="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-start"
+                    >
+                        <!-- Radar SVG des 5 piliers cognitifs -->
+                        <div
+                            class="md:col-span-6 bg-[#F7F8F9] rounded-[12px] p-4 border hairline"
+                        >
+                            <div
+                                class="flex items-baseline justify-between mb-1"
+                            >
+                                <h2
+                                    class="text-[15px] font-semibold text-[#292673]"
+                                >
+                                    Cinq piliers cognitifs
+                                </h2>
+                                <span
+                                    class="text-[12px] text-[#737C8C] tabular-nums"
+                                >
+                                    Indice / 100
+                                </span>
+                            </div>
+                            <p class="text-[13px] text-[#4A5260] mb-3">
+                                Comparaison entre le repère initial et la
+                                semaine en cours.
+                            </p>
+
+                            <div class="w-full max-w-[300px] mx-auto">
+                                <svg
+                                    viewBox="0 0 330 266"
+                                    class="w-full h-auto overflow-visible"
+                                    role="img"
+                                    aria-label="Graphique radar des cinq piliers cognitifs de Camille Laurent"
+                                >
+                                    <!-- Grilles concentriques -->
+                                    <polygon
+                                        points="165,113 186.9,128.9 178.5,154.6 151.5,154.6 143.1,128.9"
+                                        fill="none"
+                                        stroke="rgba(26,29,36,0.08)"
+                                        stroke-width="1"
+                                    />
+                                    <polygon
+                                        points="165,90 208.7,121.8 192,173.2 138,173.2 121.3,121.8"
+                                        fill="none"
+                                        stroke="rgba(26,29,36,0.08)"
+                                        stroke-width="1"
+                                    />
+                                    <polygon
+                                        points="165,67 230.6,114.7 205.5,191.8 124.5,191.8 99.4,114.7"
+                                        fill="none"
+                                        stroke="rgba(26,29,36,0.08)"
+                                        stroke-width="1"
+                                    />
+                                    <polygon
+                                        points="165,44 252.5,107.6 219.1,210.4 110.9,210.4 77.5,107.6"
+                                        fill="#FFFFFF"
+                                        fill-opacity="0.85"
+                                        stroke="rgba(26,29,36,0.16)"
+                                        stroke-width="1"
+                                    />
+
+                                    <!-- Axes radiaux -->
+                                    <line
+                                        x1="165"
+                                        y1="136"
+                                        x2="165"
+                                        y2="44"
+                                        stroke="rgba(26,29,36,0.08)"
+                                        stroke-width="1"
+                                    />
+                                    <line
+                                        x1="165"
+                                        y1="136"
+                                        x2="252.5"
+                                        y2="107.6"
+                                        stroke="rgba(26,29,36,0.08)"
+                                        stroke-width="1"
+                                    />
+                                    <line
+                                        x1="165"
+                                        y1="136"
+                                        x2="219.1"
+                                        y2="210.4"
+                                        stroke="rgba(26,29,36,0.08)"
+                                        stroke-width="1"
+                                    />
+                                    <line
+                                        x1="165"
+                                        y1="136"
+                                        x2="110.9"
+                                        y2="210.4"
+                                        stroke="rgba(26,29,36,0.08)"
+                                        stroke-width="1"
+                                    />
+                                    <line
+                                        x1="165"
+                                        y1="136"
+                                        x2="77.5"
+                                        y2="107.6"
+                                        stroke="rgba(26,29,36,0.08)"
+                                        stroke-width="1"
+                                    />
+
+                                    <!-- Repère Trimestre 1 (pointillé neutre) -->
+                                    <polygon
+                                        points="165,64.2 231.5,114.4 205.0,191.1 128.2,186.6 95.9,113.6"
+                                        fill="none"
+                                        stroke="#737C8C"
+                                        stroke-width="1.25"
+                                        stroke-dasharray="3 3"
+                                    />
+
+                                    <!-- Polygone actif dynamique -->
+                                    <polygon
+                                        points={currentMode.polygonPoints}
+                                        fill={isDifficult
+                                            ? '#F7BE49'
+                                            : '#13947E'}
+                                        fill-opacity={isDifficult
+                                            ? '0.24'
+                                            : '0.16'}
+                                        stroke={isDifficult
+                                            ? '#D99B26'
+                                            : '#13947E'}
+                                        stroke-width="2"
+                                        class="ui-transition"
+                                    />
+
+                                    <!-- Sommets -->
+                                    <g
+                                        fill={isDifficult
+                                            ? '#D99B26'
+                                            : '#13947E'}
+                                        stroke="#FFFFFF"
+                                        stroke-width="1.5"
+                                        class="ui-transition"
+                                    >
+                                        {#each currentMode.dots as dot}
+                                            <circle
+                                                cx={dot.cx}
+                                                cy={dot.cy}
+                                                r="3.5"
+                                            />
+                                        {/each}
+                                    </g>
+
+                                    <!-- Libellés des 5 piliers -->
+                                    <g
+                                        class="text-[12px] fill-[#292673] font-medium"
+                                    >
+                                        <text
+                                            x="165"
+                                            y="18"
+                                            text-anchor="middle"
+                                        >
+                                            Compréhension
+                                        </text>
+                                        <text
+                                            x="165"
+                                            y="32"
+                                            text-anchor="middle"
+                                            class="text-[11px] fill-[#737C8C] tabular-nums"
+                                        >
+                                            {currentMode.values.comprehension}
+                                        </text>
+
+                                        <text
+                                            x="260"
+                                            y="103"
+                                            text-anchor="start"
+                                        >
+                                            Méthode
+                                        </text>
+                                        <text
+                                            x="260"
+                                            y="117"
+                                            text-anchor="start"
+                                            class="text-[11px] fill-[#737C8C] tabular-nums"
+                                        >
+                                            {currentMode.values.methode}
+                                        </text>
+
+                                        <text
+                                            x="220"
+                                            y="230"
+                                            text-anchor="start"
+                                        >
+                                            Régularité
+                                        </text>
+                                        <text
+                                            x="220"
+                                            y="244"
+                                            text-anchor="start"
+                                            class="text-[11px] fill-[#737C8C] tabular-nums"
+                                        >
+                                            {currentMode.values.regularite}
+                                        </text>
+
+                                        <text
+                                            x="110"
+                                            y="230"
+                                            text-anchor="end"
+                                        >
+                                            Raisonnement
+                                        </text>
+                                        <text
+                                            x="110"
+                                            y="244"
+                                            text-anchor="end"
+                                            class="text-[11px] fill-[#737C8C] tabular-nums"
+                                        >
+                                            {currentMode.values.raisonnement}
+                                        </text>
+
+                                        <text
+                                            x="70"
+                                            y="103"
+                                            text-anchor="end"
+                                        >
+                                            Expression
+                                        </text>
+                                        <text
+                                            x="70"
+                                            y="117"
+                                            text-anchor="end"
+                                            class="text-[11px] fill-[#737C8C] tabular-nums"
+                                        >
+                                            {currentMode.values.expression}
+                                        </text>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div
+                                class="mt-2 pt-2.5 border-t hairline flex items-center justify-between text-[12px] text-[#737C8C]"
+                            >
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span
+                                        class="w-3 border-t border-dashed border-[#737C8C] inline-block"
+                                    ></span>
+                                    <span>Repère Trimestre 1</span>
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span
+                                        class="w-2.5 h-2.5 rounded-[2px] inline-block {isDifficult
+                                            ? 'bg-[#F7BE49]/30 border border-[#D99B26]'
+                                            : 'bg-[#13947E]/20 border border-[#13947E]'}"
+                                    ></span>
+                                    <span>Semaine en cours</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Relevé chiffré des 5 matières sur 20 + Filet signature -->
+                        <div class="md:col-span-6 flex flex-col justify-between">
+                            <div
+                                class="bg-[#F7F8F9] rounded-[12px] p-4 border hairline"
+                            >
+                                <div
+                                    class="flex items-baseline justify-between mb-3"
+                                >
+                                    <h2
+                                        class="text-[15px] font-semibold text-[#292673]"
+                                    >
+                                        Relevé par discipline
+                                    </h2>
+                                    <span
+                                        class="text-[13px] text-[#4A5260] tabular-nums"
+                                    >
+                                        Moyenne :
+                                        <strong
+                                            class="font-semibold text-[#181C24]"
+                                        >
+                                            {currentMode.average}
+                                        </strong>
+                                    </span>
+                                </div>
+
+                                <div
+                                    class="divide-y divide-[rgba(26,29,36,0.08)]"
+                                >
+                                    {#each currentMode.subjects as subject}
+                                        <div
+                                            class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                                        >
+                                            <span
+                                                class="text-[14px] text-[#181C24] truncate"
+                                            >
+                                                {subject.name}
+                                            </span>
+                                            <div
+                                                class="flex items-center gap-3 shrink-0 tabular-nums"
+                                            >
+                                                <div
+                                                    class="w-16 sm:w-20 h-1.5 rounded-full bg-[#F0F2F5] overflow-hidden"
+                                                >
+                                                    <div
+                                                        class="h-full rounded-full ui-transition {isDifficult
+                                                            ? 'bg-[#F7BE49]'
+                                                            : 'bg-[#13947E]'}"
+                                                        style="width: {subject.pct}%"
+                                                    ></div>
+                                                </div>
+                                                <span
+                                                    class="text-[14px] font-semibold text-[#181C24] w-14 text-right"
+                                                >
+                                                    {subject.score}/20
+                                                </span>
+                                            </div>
+                                        </div>
+                                    {/each}
+                                </div>
+                            </div>
+
+                            <!-- Observation contextualisée avec filet vertical de marge de 2px -->
+                            <div
+                                class="mt-4 pl-3.5 py-2.5 pr-3 rounded-r-[8px] border-l-2 ui-transition {isDifficult
+                                    ? 'bg-[#FEF6E4] border-[#D99B26]'
+                                    : 'bg-[#F0F2F5]/70 border-[#13947E]'}"
+                            >
+                                <div
+                                    class="flex items-center justify-between gap-2 mb-1"
+                                >
+                                    <span
+                                        class="text-[13px] font-semibold {isDifficult
+                                            ? 'text-[#B45309]'
+                                            : 'text-[#13947E]'}"
+                                    >
+                                        {currentMode.noteTitle}
+                                    </span>
+                                    <span
+                                        class="text-[12px] text-[#4A5260] tabular-nums"
+                                    >
+                                        {currentMode.noteTag}
+                                    </span>
+                                </div>
+                                <p
+                                    class="text-[14px] text-[#4A5260] leading-[1.5]"
+                                >
+                                    {currentMode.noteText}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </main>
-    </div>
-    <div class="hidden h-14.5 lg:block"></div>
+        </section>
+
+        <!-- ==================== SECTION : TROIS DIMENSIONS (GRILLE 5 / 4 / 3) ==================== -->
+        <section id="demarche" class="py-16 lg:py-24 px-6 lg:px-8 border-b hairline">
+            <div class="max-w-[1280px] mx-auto">
+                <div class="max-w-2xl mb-12">
+                    <h2
+                        class="text-[28px] sm:text-[32px] font-semibold text-[#292673] tracking-[-0.015em] leading-[1.2]"
+                    >
+                        Trois dimensions pour situer un résultat
+                    </h2>
+                    <p class="mt-3 text-[16px] text-[#4A5260] leading-[1.6]">
+                        Une note chiffrée constate un écart sans en indiquer
+                        l'origine. LogiBloom croise trois regards complémentaires
+                        afin d'orienter l'aide au bon endroit.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- 5 colonnes : Les cinq piliers cognitifs -->
+                    <article
+                        class="lg:col-span-5 bg-white rounded-[16px] p-6 border hairline flex flex-col justify-between"
+                    >
+                        <div>
+                            <div
+                                class="flex items-center justify-between text-[#4A5260] mb-4"
+                            >
+                                <span
+                                    class="inline-flex items-center gap-2 text-[13px] font-medium"
+                                >
+                                    <svg
+                                        class="w-4 h-4 text-[#13947E]"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"
+                                        />
+                                    </svg>
+                                    <span>Dimension 01</span>
+                                </span>
+                                <span
+                                    class="text-[12px] text-[#737C8C] tabular-nums"
+                                >
+                                    Échelle 0–100
+                                </span>
+                            </div>
+                            <h3
+                                class="text-[20px] font-semibold text-[#292673] mb-2"
+                            >
+                                Cinq piliers cognitifs
+                            </h3>
+                            <p
+                                class="text-[15px] text-[#4A5260] leading-[1.55] mb-5"
+                            >
+                                Chaque évaluation renseigne les opérations
+                                mentales réellement mobilisées par l'élève,
+                                au-delà du seul résultat final.
+                            </p>
+                            <ul
+                                class="divide-y divide-[rgba(26,29,36,0.08)] border-y hairline text-[14px]"
+                            >
+                                <li
+                                    class="py-2.5 flex items-center justify-between gap-2"
+                                >
+                                    <span class="font-medium text-[#181C24]">
+                                        Compréhension
+                                    </span>
+                                    <span class="text-[#4A5260]">
+                                        Saisie des notions et consignes
+                                    </span>
+                                </li>
+                                <li
+                                    class="py-2.5 flex items-center justify-between gap-2"
+                                >
+                                    <span class="font-medium text-[#181C24]">
+                                        Méthode
+                                    </span>
+                                    <span class="text-[#4A5260]">
+                                        Organisation et relecture
+                                    </span>
+                                </li>
+                                <li
+                                    class="py-2.5 flex items-center justify-between gap-2"
+                                >
+                                    <span class="font-medium text-[#181C24]">
+                                        Régularité
+                                    </span>
+                                    <span class="text-[#4A5260]">
+                                        Révisions espacées dans le temps
+                                    </span>
+                                </li>
+                                <li
+                                    class="py-2.5 flex items-center justify-between gap-2"
+                                >
+                                    <span class="font-medium text-[#181C24]">
+                                        Raisonnement
+                                    </span>
+                                    <span class="text-[#4A5260]">
+                                        Transfert et résolution de problèmes
+                                    </span>
+                                </li>
+                                <li
+                                    class="py-2.5 flex items-center justify-between gap-2"
+                                >
+                                    <span class="font-medium text-[#181C24]">
+                                        Expression
+                                    </span>
+                                    <span class="text-[#4A5260]">
+                                        Clarté écrite et justification
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div
+                            class="mt-5 pl-3 border-l-2 border-[#13947E] text-[13px] text-[#4A5260]"
+                        >
+                            Co-évalués par l'enseignant et l'élève
+                        </div>
+                    </article>
+
+                    <!-- 4 colonnes : Progression chiffrée sur 20 -->
+                    <article
+                        class="lg:col-span-4 bg-white rounded-[16px] p-6 border hairline flex flex-col justify-between"
+                    >
+                        <div>
+                            <div
+                                class="inline-flex items-center gap-2 text-[13px] font-medium text-[#4A5260] mb-4"
+                            >
+                                <svg
+                                    class="w-4 h-4 text-[#292673]"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M3 13h4l3-8 4 14 3-6h4"
+                                    />
+                                </svg>
+                                <span>Dimension 02</span>
+                            </div>
+                            <h3
+                                class="text-[20px] font-semibold text-[#292673] mb-2"
+                            >
+                                Progression chiffrée sur 20
+                            </h3>
+                            <p
+                                class="text-[15px] text-[#4A5260] leading-[1.6]"
+                            >
+                                Les notes disciplinaires sont comparées au
+                                repère individuel de l'élève plutôt qu'à un
+                                classement entre pairs. Une baisse ponctuelle
+                                déclenche un éclairage ciblé sur le pilier
+                                concerné.
+                            </p>
+                            <div
+                                class="mt-6 bg-[#F7F8F9] rounded-[12px] p-4 border hairline space-y-3 text-[13px] tabular-nums"
+                            >
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[#4A5260]">
+                                        Repère trimestriel individuel
+                                    </span>
+                                    <span class="font-semibold text-[#181C24]">
+                                        14,6 / 20
+                                    </span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[#4A5260]">
+                                        Écart moyen observé
+                                    </span>
+                                    <span class="font-medium text-[#13947E]">
+                                        +0,8 pt
+                                    </span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[#4A5260]">
+                                        Lecture par compétence
+                                    </span>
+                                    <span class="font-medium text-[#292673]">
+                                        Active
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="mt-6 pl-3 border-l-2 border-[#292673] text-[13px] text-[#4A5260]"
+                        >
+                            Distingue un blocage notionnel d'un oubli
+                            méthodologique
+                        </div>
+                    </article>
+
+                    <!-- 3 colonnes : Contexte vécu déclaré -->
+                    <article
+                        class="lg:col-span-3 bg-white rounded-[16px] p-6 border hairline flex flex-col justify-between"
+                    >
+                        <div>
+                            <div
+                                class="inline-flex items-center gap-2 text-[13px] font-medium text-[#4A5260] mb-4"
+                            >
+                                <svg
+                                    class="w-4 h-4 text-[#B45309]"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                    />
+                                </svg>
+                                <span>Dimension 03</span>
+                            </div>
+                            <h3
+                                class="text-[20px] font-semibold text-[#292673] mb-2"
+                            >
+                                Contexte vécu déclaré
+                            </h3>
+                            <p
+                                class="text-[15px] text-[#4A5260] leading-[1.6]"
+                            >
+                                L'élève peut signaler une semaine chargée, une
+                                fatigue passagère ou un événement personnel.
+                                L'équipe éducative adapte alors sa lecture des
+                                évaluations de la période.
+                            </p>
+                        </div>
+                        <div
+                            class="mt-6 pl-3 border-l-2 border-[#D99B26] text-[13px] text-[#4A5260]"
+                        >
+                            Signalement sobre, confidentiel et réversible
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECTION : UN ESPACE ADAPTÉ À CHAQUE RÔLE ==================== -->
+        <section
+            id="profils"
+            class="py-16 lg:py-24 px-6 lg:px-8 bg-white border-b hairline"
+        >
+            <div class="max-w-[1280px] mx-auto">
+                <div class="max-w-2xl mb-12">
+                    <h2
+                        class="text-[28px] sm:text-[32px] font-semibold text-[#292673] tracking-[-0.015em] leading-[1.2]"
+                    >
+                        Un espace adapté à chaque rôle
+                    </h2>
+                    <p class="mt-3 text-[16px] text-[#4A5260] leading-[1.6]">
+                        Chaque acteur accède aux informations utiles à sa
+                        mission, dans un cadre lisible et respectueux de la
+                        confidentialité de l'élève.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Carte Élève -->
+                    <article
+                        class="bg-[#F7F8F9] rounded-[16px] p-6 border hairline flex flex-col justify-between"
+                    >
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span
+                                    class="px-2.5 py-1 rounded-[8px] bg-[#E7F5F2] text-[#13947E] text-[13px] font-medium"
+                                >
+                                    Élève
+                                </span>
+                                <svg
+                                    class="w-4 h-4 text-[#4A5260]"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                                    />
+                                </svg>
+                            </div>
+                            <h3
+                                class="text-[20px] font-semibold text-[#292673] mb-2"
+                            >
+                                Comprendre sa manière d'apprendre
+                            </h3>
+                            <p
+                                class="text-[15px] text-[#4A5260] leading-[1.6] mb-5"
+                            >
+                                L'élève visualise ses points d'appui sur le
+                                radar cognitif, identifie les leviers à
+                                travailler avant un contrôle et déclare son
+                                rythme de semaine.
+                            </p>
+                            <ul
+                                class="space-y-2 text-[14px] text-[#4A5260] border-t hairline pt-4 mb-6"
+                            >
+                                <li class="flex items-center gap-2">
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full bg-[#13947E]"
+                                    ></span>
+                                    <span>
+                                        Auto-évaluation guidée après chaque
+                                        devoir
+                                    </span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full bg-[#13947E]"
+                                    ></span>
+                                    <span>
+                                        Conseils méthodologiques ciblés par
+                                        pilier
+                                    </span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full bg-[#13947E]"
+                                    ></span>
+                                    <span>
+                                        Déclaration simple d'une période
+                                        difficile
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <Link
+                            href={toUrl(auth.user ? dashboard() : register())}
+                            class="w-full text-center py-2.5 px-4 text-[14px] font-medium text-[#292673] bg-white hover:bg-[#F0F2F5] border hairline-strong rounded-[8px] ui-transition"
+                        >
+                            {auth.user
+                                ? 'Accéder à mon espace'
+                                : 'Créer un espace Élève'}
+                        </Link>
+                    </article>
+
+                    <!-- Carte Enseignant -->
+                    <article
+                        class="bg-[#F7F8F9] rounded-[16px] p-6 border hairline flex flex-col justify-between"
+                    >
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span
+                                    class="px-2.5 py-1 rounded-[8px] bg-[#ECECF7] text-[#292673] text-[13px] font-medium"
+                                >
+                                    Enseignant
+                                </span>
+                                <svg
+                                    class="w-4 h-4 text-[#4A5260]"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                                    />
+                                </svg>
+                            </div>
+                            <h3
+                                class="text-[20px] font-semibold text-[#292673] mb-2"
+                            >
+                                Cibler l'accompagnement en classe
+                            </h3>
+                            <p
+                                class="text-[15px] text-[#4A5260] leading-[1.6] mb-5"
+                            >
+                                L'enseignant repère en un coup d'œil les besoins
+                                méthodologiques d'une classe et contextualise
+                                les résultats individuels sans saisie superflue.
+                            </p>
+                            <ul
+                                class="space-y-2 text-[14px] text-[#4A5260] border-t hairline pt-4 mb-6"
+                            >
+                                <li class="flex items-center gap-2">
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full bg-[#292673]"
+                                    ></span>
+                                    <span>
+                                        Pondération rapide des évaluations par
+                                        pilier
+                                    </span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full bg-[#292673]"
+                                    ></span>
+                                    <span>
+                                        Repérage discret des élèves en période
+                                        difficile
+                                    </span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full bg-[#292673]"
+                                    ></span>
+                                    <span>
+                                        Synthèse prête pour les conseils de
+                                        classe
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <Link
+                            href={toUrl(auth.user ? dashboard() : register())}
+                            class="w-full text-center py-2.5 px-4 text-[14px] font-medium text-white bg-[#13947E] hover:bg-[#0F7A68] rounded-[8px] ui-transition"
+                        >
+                            {auth.user
+                                ? 'Accéder à mon espace'
+                                : 'Créer un espace Enseignant'}
+                        </Link>
+                    </article>
+
+                    <!-- Carte Parent -->
+                    <article
+                        class="bg-[#F7F8F9] rounded-[16px] p-6 border hairline flex flex-col justify-between"
+                    >
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span
+                                    class="px-2.5 py-1 rounded-[8px] bg-[#FEF6E4] text-[#B45309] text-[13px] font-medium"
+                                >
+                                    Parent
+                                </span>
+                                <svg
+                                    class="w-4 h-4 text-[#4A5260]"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                                    />
+                                </svg>
+                            </div>
+                            <h3
+                                class="text-[20px] font-semibold text-[#292673] mb-2"
+                            >
+                                Accompagner à la maison avec calme
+                            </h3>
+                            <p
+                                class="text-[15px] text-[#4A5260] leading-[1.6] mb-5"
+                            >
+                                Les parents accèdent à une lecture sereine des
+                                progrès de leur enfant et aux observations de
+                                l'équipe éducative pour soutenir les bonnes
+                                habitudes de travail.
+                            </p>
+                            <ul
+                                class="space-y-2 text-[14px] text-[#4A5260] border-t hairline pt-4 mb-6"
+                            >
+                                <li class="flex items-center gap-2">
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full bg-[#D99B26]"
+                                    ></span>
+                                    <span>
+                                        Comparaison lisible d'un trimestre à
+                                        l'autre
+                                    </span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full bg-[#D99B26]"
+                                    ></span>
+                                    <span>
+                                        Pistes concrètes d'aide aux devoirs sans
+                                        pression
+                                    </span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full bg-[#D99B26]"
+                                    ></span>
+                                    <span>
+                                        Lien direct avec les observations des
+                                        enseignants
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <Link
+                            href={toUrl(auth.user ? dashboard() : register())}
+                            class="w-full text-center py-2.5 px-4 text-[14px] font-medium text-[#292673] bg-white hover:bg-[#F0F2F5] border hairline-strong rounded-[8px] ui-transition"
+                        >
+                            {auth.user
+                                ? 'Accéder à mon espace'
+                                : 'Créer un espace Parent'}
+                        </Link>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECTION APPEL À L'ACTION SOBRE ==================== -->
+        <section class="py-16 lg:py-20 px-6 lg:px-8">
+            <div
+                class="max-w-[1280px] mx-auto bg-white rounded-[16px] p-8 lg:p-12 border hairline-strong flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6"
+            >
+                <div class="max-w-2xl">
+                    <h2
+                        class="text-[24px] sm:text-[28px] font-semibold text-[#292673] tracking-[-0.015em] leading-[1.25]"
+                    >
+                        Mettre en place un suivi pédagogique clair dès ce
+                        trimestre
+                    </h2>
+                    <p class="mt-2 text-[16px] text-[#4A5260] leading-[1.6]">
+                        Ouverture immédiate d'un espace individuel ou
+                        d'établissement. Données hébergées en Europe, sans
+                        publicité ni revente d'informations scolaires.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    {#if auth.user}
+                        <Link
+                            href={toUrl(dashboard())}
+                            class="px-5 py-3 text-[15px] font-medium text-white bg-[#13947E] hover:bg-[#0F7A68] rounded-[8px] ui-transition"
+                        >
+                            Accéder au tableau de bord
+                        </Link>
+                    {:else}
+                        <Link
+                            href={toUrl(login())}
+                            class="px-5 py-3 text-[15px] font-medium text-[#292673] bg-[#F7F8F9] hover:bg-[#F0F2F5] border hairline-strong rounded-[8px] ui-transition"
+                        >
+                            Connexion
+                        </Link>
+                        <Link
+                            href={toUrl(register())}
+                            class="px-5 py-3 text-[15px] font-medium text-white bg-[#13947E] hover:bg-[#0F7A68] rounded-[8px] ui-transition"
+                        >
+                            Créer un compte
+                        </Link>
+                    {/if}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== PIED DE PAGE ÉPURÉ ==================== -->
+    <footer class="bg-white border-t hairline py-8 px-6 lg:px-8">
+        <div
+            class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
+        >
+            <div class="flex items-center gap-3">
+                <svg
+                    class="w-7 h-6 shrink-0"
+                    viewBox="0 0 88 78"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M27.5 44C25.5 34.5 31.5 25 44 25C56.5 25 62.5 34.5 60.5 44C56.5 49 49.5 54 44 58.5C38.5 54 31.5 49 27.5 44Z"
+                        fill="#F7BE49"
+                    />
+                    <polygon
+                        points="44,4 73,15.5 44,26.5 15,15.5"
+                        fill="#292673"
+                    />
+                    <path
+                        d="M28.5 21.8L27 30C33.5 34.8 39 36.8 44 36.8C49 36.8 54.5 34.8 61 30L59.5 21.8L44 28L28.5 21.8Z"
+                        fill="#292673"
+                    />
+                    <path
+                        d="M4.5 51.8C19 51.8 32 56.2 44 65.5C56 56.2 69 51.8 83.5 51.8L75.5 74.5C63.5 72.5 53 72.8 44 75.2C35 72.8 24.5 72.5 12.5 74.5L4.5 51.8Z"
+                        fill="#13947E"
+                    />
+                </svg>
+                <div>
+                    <div class="text-[15px] font-semibold text-[#292673]">
+                        LogiBloom
+                    </div>
+                    <p class="text-[13px] text-[#737C8C]">
+                        Plateforme pédagogique libre • Conception sobre et
+                        faible empreinte numérique
+                    </p>
+                </div>
+            </div>
+
+            <div
+                class="flex flex-wrap items-center gap-6 text-[13px] text-[#4A5260]"
+            >
+                <a href="#demarche" class="hover:text-[#292673] ui-transition">
+                    Démarche
+                </a>
+                <a href="#apercu" class="hover:text-[#292673] ui-transition">
+                    Aperçu élève
+                </a>
+                <a href="#profils" class="hover:text-[#292673] ui-transition">
+                    Profils
+                </a>
+                <span>Conformité RGPD UE</span>
+            </div>
+        </div>
+    </footer>
 </div>
