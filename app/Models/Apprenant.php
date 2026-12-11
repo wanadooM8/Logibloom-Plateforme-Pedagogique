@@ -2,13 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-
 use Database\Factories\ProfesseurFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
@@ -38,7 +35,7 @@ class Apprenant extends Model
      *
      * @var string
      */
-    protected $primaryKey = 'id_prof';
+    protected $primaryKey = 'id_appr';
 
     /**
      * Get the attributes that should be cast.

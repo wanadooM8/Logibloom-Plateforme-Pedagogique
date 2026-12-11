@@ -12,10 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('graphiques', function (Blueprint $table) {
-            $table->id();
-            $table->json('parametres');
+            $table->id('id_graphique');
+            $table->json('parametres_JSON');
             $table->string('type');
-            $table->foreignId('apprenant_id')->constrained('apprenants');
+            $table->foreignId('apprenant_id')->constrained('apprenants', 'id_appr');
             $table->timestamps();
         });
     }

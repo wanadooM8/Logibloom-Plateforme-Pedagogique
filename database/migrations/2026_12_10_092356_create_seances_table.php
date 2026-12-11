@@ -12,10 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('seances', function (Blueprint $table) {
-            $table->id();
+            $table->id('id_seance');
             $table->string('titre');
             $table->datetime('date_debut');
-            $table->timestamp('duree');
+            $table->time('duree');
             $table->timestamps();
         });
     }

@@ -12,11 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('metriques', function (Blueprint $table) {
-            $table->id();
+            $table->id('id_metrique');
             $table->string('pilier_cognitif');
             $table->string('nom');
             $table->text('description')->nullable();
-            $table->foreignId('professeur_id')->constrained('professeurs');
+            $table->foreignId('professeur_id')->constrained('professeurs', 'id_prof');
             $table->timestamps();
         });
     }

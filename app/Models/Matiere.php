@@ -6,13 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Matiere extends Model
 {
-    protected $table = 'Matieres';
     protected $primaryKey = 'id_matiere';
-    protected $fillable = ["nom", "description","etat", "created_at", "updated_at","ended_at"];
+    protected $fillable = ['nom', 'description', 'etat', 'date_debut', 'estimation_duree', 'ended_at', 'id_prof', 'id_appr'];
 
-    public function professeur(){
-        return this->belongsTo(Professeur::class, "id_prof");
+    public function professeur()
+    {
+        return $this->belongsTo(Professeur::class, 'id_prof', 'id_prof');
     }
-
-
 }

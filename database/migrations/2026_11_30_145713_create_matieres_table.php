@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string("description");
             $table->string("etat");
             $table->date("date_debut");
-            $table->floatval("estimation_duree");
+            $table->float("estimation_duree");
             $table->timestamps();
             $table->timestamp("ended_at")->nullable();
             $table->foreignId("id_prof")->constrained("professeurs", "id_prof");
