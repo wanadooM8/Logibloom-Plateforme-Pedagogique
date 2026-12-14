@@ -1,5 +1,5 @@
 <script lang="ts">
-    let { size = 'md' }: { size?: 'sm' | 'md' | 'lg' } = $props();
+    let { size = 'md' }: { size?: 'sm' | 'md' | 'lg' | 'sidebar' } = $props();
 </script>
 
 <div class="logo {size}">
@@ -113,5 +113,23 @@
 
     .lg .logo-wordmark {
         font-size: clamp(2.4rem, 5vw, 4.2rem);
+    }
+
+    .sidebar.logo {
+        gap: 0.5rem;
+    }
+
+    .sidebar .logo-emblem {
+        width: 2.5rem;
+        height: auto;
+    }
+
+    .sidebar .logo-gears {
+        width: 1.75rem;
+        height: auto;
+    }
+
+    .sidebar .logo-wordmark {
+        font-size: 1.25rem;
     }
 </style>
