@@ -1,249 +1,235 @@
 <script lang="ts">
-    import { Link, router } from "@inertiajs/svelte";
-    import AppHead from "@/components/AppHead.svelte";
-    import Eye from "@lucide/svelte/icons/eye";
-    import EyeOff from "@lucide/svelte/icons/eye-off";
-    import AppLogo from "@/components/AppLogo.svelte";
-    import { home } from "@/routes";
+    import { inertia, router } from '@inertiajs/svelte';
+    import AppHead from '@/components/AppHead.svelte';
+    import FormErrorSummary from '@/components/FormErrorSummary.svelte';
+    import PasswordField from '@/components/PasswordField.svelte';
+    import TextField from '@/components/TextField.svelte';
+    import { httpErrorMessage, networkErrorMessage } from '@/lib/form-errors';
+    import { parsePasswordRules } from '@/lib/password-rules';
+    import { login } from '@/routes';
+    import { store } from '@/routes/register';
 
-    let showPassword = $state(false);
-    let showConfirmPassword = $state(false);
+    let { passwordRules = '' }: { passwordRules?: string } = $props();
+
     let form = $state({
-        prenom: "",
-        nom: "",
-        email: "",
-        password: "",
-        password_confirmation: "",
+        prenom: '',
+        nom: '',
+        email: '',
+        password: '',
+        password_confirmation: '',
     });
-
     let errors = $state<Record<string, string>>({});
+    let generalError = $state('');
     let processing = $state(false);
+    let confirmationTouched = $state(false);
+
+    const rules = $derived(parsePasswordRules(passwordRules));
+    const hasConfirmation = $derived(form.password_confirmation !== '');
+    const passwordsMatch = $derived(hasConfirmation && form.password === form.password_confirmation);
+    const confirmationError = $derived(
+        errors.password_confirmation ??
+            (confirmationTouched && hasConfirmation && !passwordsMatch
+                ? 'Les deux mots de passe ne correspondent pas.'
+                : undefined),
+    );
 
     function submit(event: SubmitEvent) {
         event.preventDefault();
 
-        router.post("/register", form, {
+        router.post(store(), form, {
+            preserveScroll: true,
             onStart: () => {
                 processing = true;
                 errors = {};
+                generalError = '';
             },
             onError: (serverErrors) => {
                 errors = serverErrors as Record<string, string>;
-                form.password = "";
-                form.password_confirmation = "";
+                form.password = '';
+                form.password_confirmation = '';
+                confirmationTouched = false;
             },
-            onFinish: () => {
-                processing = false;
+            onHttpException: (response) => {
+                generalError = httpErrorMessage(response.status);
+
+                return false;
             },
+            onNetworkError: () => {
+                generalError = networkErrorMessage;
+
+                return false;
+            },
+            onFinish: () => (processing = false),
         });
     }
 </script>
 
 <AppHead title="Créer mon compte" />
 
-<div
-    class="flex min-h-screen w-full items-center justify-center bg-[#063b29] px-4 py-12 antialiased"
->
-    <div
-        class="w-full max-w-[480px] flex flex-col gap-6 rounded-2xl bg-[#f4f6fb] p-6 sm:p-8 shadow-xl"
-    >
-        <!-- Logo et nom de l'application -->
-        <div class="flex w-full items-center justify-center gap-3">
-            <Link
-                href={home()}
-                class="register-logo"
-                aria-label="LogiBloom, accueil"
-            >
-                <AppLogo />
-            </Link>
-        </div>
+<h1 class="auth-title">Créer mon compte</h1>
+<p class="auth-lead">
+    Renseignez vos informations. Un e-mail vous sera ensuite envoyé pour
+    confirmer votre adresse.
+</p>
 
-        <!-- Titre et description -->
-        <div class="flex flex-col gap-1.5">
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
-                Créer mon compte
-            </h1>
-            <p class="text-sm text-slate-500 leading-snug">
-                Renseignez vos informations. Un e-mail de confirmation vous sera
-                envoyé pour activer le compte.
-            </p>
-            <p class="pt-2 text-xs text-slate-400">
-                Tous les champs sont obligatoires.
-            </p>
-        </div>
+<FormErrorSummary
+    title="Le compte n’a pas pu être créé"
+    {errors}
+    message={generalError}
+/>
 
-        <!-- Formulaire d'inscription -->
-        <form onsubmit={submit} class="flex flex-col gap-5">
-            <!-- Page non connecté au backend donc évite d'afficher une erreur lors de la soumission -->
-            <div class="flex flex-col gap-3.5">
-                <h2 class="text-sm font-bold text-slate-900">
-                    Vos informations
-                </h2>
+<p class="auth-note">Tous les champs sont obligatoires.</p>
 
-                <div class="flex flex-col gap-1.5">
-                    <label
-                        for="firstname"
-                        class="text-sm font-bold text-slate-900"
-                    >
-                        Prénom
-                    </label>
-                    <input
-                        id="prenom"
-                        name="prenom"
-                        bind:value={form.prenom}
-                        type="text"
-                        required
-                        class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 focus:border-[#353299] focus:outline-none focus:ring-1 focus:ring-[#353299]"
-                    />
-                </div>
+<form class="auth-form" onsubmit={submit} novalidate>
+    <fieldset>
+        <legend>Vos informations</legend>
 
-                <div class="flex flex-col gap-1.5">
-                    <label
-                        for="lastname"
-                        class="text-sm font-bold text-slate-900"
-                    >
-                        Nom
-                    </label>
-                    <input
-                        id="nom"
-                        name="nom"
-                        bind:value={form.nom}
-                        type="text"
-                        required
-                        class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 focus:border-[#353299] focus:outline-none focus:ring-1 focus:ring-[#353299]"
-                    />
-                </div>
+        <TextField
+            id="prenom"
+            name="prenom"
+            label="Prénom"
+            autocomplete="given-name"
+            maxlength={50}
+            required
+            bind:value={form.prenom}
+            error={errors.prenom}
+        />
 
-                <div class="flex flex-col gap-1.5">
-                    <label for="email" class="text-sm font-bold text-slate-900">
-                        Adresse e-mail
-                    </label>
-                    <p class="text-xs text-slate-500">
-                        Vous recevrez le lien d'activation à cette adresse.
-                        Exemple : prenom.nom@exemple.fr
-                    </p>
-                    <input
-                        id="email"
-                        name="email"
-                        bind:value={form.email}
-                        type="email"
-                        required
-                        class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 focus:border-[#353299] focus:outline-none focus:ring-1 focus:ring-[#353299]"
-                    />
-                </div>
-            </div>
+        <TextField
+            id="nom"
+            name="nom"
+            label="Nom"
+            autocomplete="family-name"
+            maxlength={50}
+            required
+            bind:value={form.nom}
+            error={errors.nom}
+        />
 
-            <style>
-                .register-logo {
-                    display: inline-flex;
-                    color: inherit;
-                    text-decoration: none;
-                }
+        <TextField
+            id="email"
+            name="email"
+            label="Adresse e-mail"
+            hint="Le lien de confirmation sera envoyé à cette adresse. Exemple : prenom.nom@exemple.fr"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            maxlength={50}
+            required
+            bind:value={form.email}
+            error={errors.email}
+        />
+    </fieldset>
 
-                .register-logo :global(.logo) {
-                    gap: 0.75rem;
-                    color: #222956;
-                    --lb-brand: #222956;
-                }
+    <fieldset>
+        <legend>Votre mot de passe</legend>
 
-                .register-logo :global(.logo-emblem) {
-                    width: 2.75rem;
-                    height: auto;
-                }
-                .register-logo :global(.logo-gears) {
-                    width: 2.125rem;
-                    height: auto;
-                }
-                .register-logo :global(.logo-wordmark) {
-                    font-size: 1.5rem;
-                }
-            </style>
+        <PasswordField
+            id="password"
+            name="password"
+            label="Mot de passe"
+            hint={rules.length > 0 ? 'Il doit contenir :' : undefined}
+            describedby={rules.length > 0 ? 'password-rules' : undefined}
+            autocomplete="new-password"
+            passwordrules={passwordRules || undefined}
+            required
+            bind:value={form.password}
+            error={errors.password}
+        >
+            {#snippet after()}
+                {#if rules.length > 0}
+                    <ul class="rules" id="password-rules">
+                        {#each rules as rule (rule.label)}
+                            {@const isMet = rule.isMet(form.password)}
+                            <li class:met={isMet}>
+                                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    {#if isMet}
+                                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                                    {:else}
+                                        <circle cx="12" cy="12" r="3" />
+                                    {/if}
+                                </svg>
+                                {rule.label}
+                                <span class="sr-only">{isMet ? '(respecté)' : '(à respecter)'}</span>
+                            </li>
+                        {/each}
+                    </ul>
+                {/if}
+            {/snippet}
+        </PasswordField>
 
-            <div class="flex flex-col gap-3.5 pt-1">
-                <h2 class="text-sm font-bold text-slate-900">
-                    Votre mot de passe
-                </h2>
+        <PasswordField
+            id="password_confirmation"
+            name="password_confirmation"
+            label="Confirmer le mot de passe"
+            hint="Saisissez à nouveau le même mot de passe."
+            autocomplete="new-password"
+            required
+            bind:value={form.password_confirmation}
+            error={confirmationError}
+            onblur={() => (confirmationTouched = true)}
+        >
+            {#snippet after()}
+                {#if passwordsMatch}
+                    <p class="match">Les deux mots de passe correspondent.</p>
+                {/if}
+            {/snippet}
+        </PasswordField>
+    </fieldset>
 
-                <div class="flex flex-col gap-1.5">
-                    <label
-                        for="password"
-                        class="text-sm font-bold text-slate-900"
-                    >
-                        Mot de passe
-                    </label>
-                    <p class="text-xs text-slate-500">
-                        12 caractères minimum, avec des lettres et des chiffres.
-                    </p>
-                    <div class="relative">
-                        <input
-                            id="password"
-                            name="password"
-                            type={showPassword ? "text" : "password"}
-                            bind:value={form.password}
-                            required
-                            class="h-10 w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-24 text-sm text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 focus:border-[#353299] focus:outline-none focus:ring-1 focus:ring-[#353299]"
-                        />
-                        <button
-                            type="button"
-                            onclick={() => (showPassword = !showPassword)}
-                            class="absolute inset-y-0 right-0 flex items-center gap-1.5 pr-3 text-xs font-semibold text-[#3b38a6] hover:text-[#2d2a84] focus:outline-none cursor-pointer"
-                            tabindex="-1"
-                        >
-                            {#if showPassword}
-                                <EyeOff class="size-4" />
-                                <span>Masquer</span>
-                            {:else}
-                                <Eye class="size-4" />
-                                <span>Afficher</span>
-                            {/if}
-                        </button>
-                    </div>
-                </div>
+    <button class="auth-button" type="submit" disabled={processing}>
+        {processing ? 'Création en cours…' : 'Créer mon compte'}
+    </button>
+</form>
 
-                <div class="flex flex-col gap-1.5">
-                    <label
-                        for="password_confirmation"
-                        class="text-sm font-bold text-slate-900"
-                    >
-                        Confirmer le mot de passe
-                    </label>
-                    <p class="text-xs text-slate-500">
-                        Saisissez à nouveau le même mot de passe.
-                    </p>
-                    <div class="relative">
-                        <input
-                            id="password_confirmation"
-                            name="password_confirmation"
-                            type={showConfirmPassword ? "text" : "password"}
-                            bind:value={form.password_confirmation}
-                            required
-                            class="h-10 w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-24 text-sm text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 focus:border-[#353299] focus:outline-none focus:ring-1 focus:ring-[#353299]"
-                        />
-                        <button
-                            type="button"
-                            onclick={() =>
-                                (showConfirmPassword = !showConfirmPassword)}
-                            class="absolute inset-y-0 right-0 flex items-center gap-1.5 pr-3 text-xs font-semibold text-[#3b38a6] hover:text-[#2d2a84] focus:outline-none cursor-pointer"
-                            tabindex="-1"
-                        >
-                            {#if showConfirmPassword}
-                                <EyeOff class="size-4" />
-                                <span>Masquer</span>
-                            {:else}
-                                <Eye class="size-4" />
-                                <span>Afficher</span>
-                            {/if}
-                        </button>
-                    </div>
-                </div>
-            </div>
+<hr class="auth-separator" />
 
-            <button
-                type="submit"
-                class="mt-2 flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-[#353299] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#2c2980] focus:outline-none focus:ring-2 focus:ring-[#353299] focus:ring-offset-2 active:bg-[#242169]"
-            >
-                Créer mon compte
-            </button>
-        </form>
-    </div>
-</div>
+<p class="auth-alt">Vous avez déjà un compte ?</p>
+<a class="auth-button secondary" href={login().url} use:inertia>Se connecter</a>
+
+<style>
+    fieldset {
+        display: grid;
+        gap: 1rem;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+    legend {
+        margin-bottom: 1rem;
+        padding: 0;
+        color: var(--lb-text);
+        font-size: 1rem;
+        font-weight: 700;
+    }
+    .rules {
+        display: grid;
+        gap: 0.2rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: var(--lb-muted);
+        font-size: 0.75rem;
+    }
+    .rules li {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .rules li.met {
+        color: var(--lb-success);
+        font-weight: 600;
+    }
+    .rules svg {
+        flex: 0 0 auto;
+        width: 0.9rem;
+        height: 0.9rem;
+    }
+    .match {
+        margin: 0;
+        color: var(--lb-success);
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+</style>
