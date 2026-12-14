@@ -2,46 +2,47 @@
 
 namespace Database\Migrations\Concerns;
 
-use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
-abstract class EvaluationMigration extends Migration
+require_once __DIR__.'/AssociationMigration.php';
+
+/**
+ * EVALUERN et EVALUERM : une seule note par (apprenant, séance, notion ou métrique).
+ * La clé primaire commence par l'apprenant, qui filtre la plupart des requêtes.
+ */
+abstract class EvaluationMigration extends AssociationMigration
 {
-    protected string $tableName;
+    /**
+     * Clé étrangère de l'élément évalué (`id_notion` ou `id_metrique`).
+     */
+    protected string $evaluatedKey;
 
-    protected string $evaluatedForeignKey;
-
+    /**
+     * Table de l'élément évalué (`notions` ou `metriques`).
+     */
     protected string $evaluatedTable;
 
-    protected string $evaluatedPrimaryKey;
+    /**
+     * Une note vide est permise pour les métriques : blocage sans réorientation.
+     */
+    protected bool $noteIsNullable = false;
 
     public function up(): void
     {
-        $tableName = $this->tableName;
-        $evaluatedForeignKey = $this->evaluatedForeignKey;
-        $evaluatedTable = $this->evaluatedTable;
-        $evaluatedPrimaryKey = $this->evaluatedPrimaryKey;
+        $this->foreignKeys = [
+            'id_appr' => ['apprenants', 'id_appr'],
+            'id_seance' => ['seances', 'id_seance'],
+            $this->evaluatedKey => [$this->evaluatedTable, $this->evaluatedKey],
+        ];
 
-        Schema::create($tableName, function (Blueprint $table) use (
-            $evaluatedForeignKey,
-            $evaluatedTable,
-            $evaluatedPrimaryKey
-        ) {
-            $table->id();
-            $table->decimal('max_note', 10, 2);
-            $table->decimal('note', 10, 2);
-            $table->decimal('coef', 10, 2);
-            $table->text('commentaire')->nullable();
-            $table->foreignId('apprenant_id')->constrained('apprenants', 'id_appr');
-            $table->foreignId($evaluatedForeignKey)->constrained($evaluatedTable, $evaluatedPrimaryKey);
-            $table->foreignId('seance_id')->constrained('seances', 'id_seance');
-            $table->timestamps();
-        });
+        parent::up();
     }
 
-    public function down(): void
+    protected function columns(Blueprint $table): void
     {
-        Schema::dropIfExists($this->tableName);
+        $table->decimal('max_note', 5, 2)->default(20);
+        $table->decimal('note', 5, 2)->nullable($this->noteIsNullable);
+        $table->unsignedTinyInteger('coef')->default(1)->comment('De 1 à 10');
+        $table->string('commentaire', 150)->nullable();
     }
 }
