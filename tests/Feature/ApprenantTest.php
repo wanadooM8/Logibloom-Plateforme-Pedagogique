@@ -1,189 +1,133 @@
 <?php
 
+use App\Models\Apprenant;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Schema;
 
-/* Tests pour les colonnes de la table apprenants */
+/* Helpers */
+
+function donneesApprenant(array $overrides = []): array
+{
+    return array_merge([
+        'nom' => 'Doe',
+        'prenom' => 'John',
+        'date_naiss' => '2000-01-01',
+        'niveau' => 'Débutant',
+        'descriptif' => 'Un apprenant motivé.',
+        'accord_donnees' => true,
+        'enneagramme' => null,
+        'disc' => null,
+        'mdp' => bcrypt('password'),
+    ], $overrides);
+}
+
+function donneesApprenantInvalides(): array
+{
+    return [
+        'nom' => '',
+        'prenom' => '',
+        'date_naiss' => 'invalid-date',
+        'niveau' => '',
+        'descriptif' => '',
+        'accord_donnees' => 'not-a-boolean',
+    ];
+}
+
+const ID_INEXISTANT = 999999;
+
+
+/* Structure de la table et du modèle */
 
 test('la-table-apprenant-a-les-bonnes-colonnes', function () {
-    $this->assertTrue(Schema::hasColumns('apprenants', [
-        'id_appr',
-        'nom',
-        'prenom',
-        'date_naiss',
-        'niveau',
-        'descriptif',
-        'accord_donnees',
-        'enneagramme',
-        'disc',
-        'mdp',
-    ]));
+    expect(Schema::hasColumns('apprenants', [
+        'id_appr', 'nom', 'prenom', 'date_naiss', 'niveau',
+        'descriptif', 'accord_donnees', 'enneagramme', 'disc', 'mdp',
+    ]))->toBeTrue();
 });
 
 test('la-table-apprenant-a-les-bonnes-relations', function () {
-    $apprenant = \App\Models\Apprenant::factory()->create();
-    $this->assertInstanceOf(\Illuminate\Database\Eloquent\Collection::class, $apprenant->formations);
+    $apprenant = Apprenant::factory()->create();
+    expect($apprenant->formations)->toBeInstanceOf(Collection::class);
 });
 
 
-/* Tests pour la clé primaire de la table apprenants */
+/* Clé primaire */
 
-test('la-cle-primaire-de-la-table-apprenant-est-id_appr', function () {
-    $primaryKey = (new \App\Models\Apprenant())->getKeyName();
-    $this->assertEquals('id_appr', $primaryKey);
-});
+describe('cle primaire', function () {
+    test('est id_appr, auto-incrémentée et de type entier', function () {
+        $model = new Apprenant();
 
-test('la-cle-primaire-de-la-table-apprenant-est-auto-increment', function () {
-    $isAutoIncrementing = (new \App\Models\Apprenant())->getIncrementing();
-    $this->assertTrue($isAutoIncrementing);
-});
+        expect($model->getKeyName())->toBe('id_appr')
+            ->and($model->getIncrementing())->toBeTrue()
+            ->and($model->getKeyType())->toBe('int');
+    });
 
-test('la-cle-primaire-de-la-table-apprenant-est-de-type-entier', function () {
-    $keyType = (new \App\Models\Apprenant())->getKeyType();
-    $this->assertEquals('int', $keyType);
-});
+    test('est remplie automatiquement et unique', function () {
+        [$a1, $a2] = Apprenant::factory()->count(2)->create();
 
-test('la-cle-primaire-de-la-table-apprenant-est-remplie-automatiquement', function () {
-    $apprenant = \App\Models\Apprenant::factory()->create();
-    $this->assertNotNull($apprenant->id_appr);
-});
-
-test('la-cle-primaire-de-la-table-apprenant-est-unique', function () {
-    $apprenant1 = \App\Models\Apprenant::factory()->create();
-    $apprenant2 = \App\Models\Apprenant::factory()->create();
-    $this->assertNotEquals($apprenant1->id_appr, $apprenant2->id_appr);
+        expect($a1->id_appr)->not->toBeNull()
+            ->and($a1->id_appr)->not->toBe($a2->id_appr);
+    });
 });
 
 
-/* Tests pour le mot de passe de la table apprenants */
+/* Mot de passe */
 
 test('le-mot-de-passe-de-la-table-apprenant-est-cache', function () {
-    $apprenant = \App\Models\Apprenant::factory()->create();
-    $this->assertArrayNotHasKey('mdp', $apprenant->toArray());
+    $apprenant = Apprenant::factory()->create();
+    expect($apprenant->toArray())->not->toHaveKey('mdp');
 });
 
 
+/* Pages accessibles (GET) */
 
-/* Tests pour la liste des apprenants */
+describe('pages', function () {
+    beforeEach(function () {
+        $this->apprenant = Apprenant::factory()->create();
+    });
 
-test('la-liste-des-apprenants-est-accessible', function () {
-    $response = $this->get('/apprenants');
-    $response->assertStatus(200);
+    dataset('pages', [
+        'liste'        => ['/apprenants', 'apprenants/index', 'apprenants'],
+        'création'     => ['/apprenants/create', 'apprenants/create', null],
+        'visualisation' => [fn () => "/apprenants/{$this->apprenant->id_appr}", 'apprenants/show', 'apprenant'],
+        'modification' => [fn () => "/apprenants/{$this->apprenant->id_appr}/edit", 'apprenants/edit', 'apprenant'],
+    ]);
+
+    test('est accessible avec le bon composant Inertia', function ($url, $component, $prop) {
+        $url = $url instanceof Closure ? $url() : $url;
+
+        $this->get($url)
+            ->assertStatus(200)
+            ->assertInertia(fn ($page) => $prop
+                ? $page->component($component)->has($prop)
+                : $page->component($component));
+    })->with('pages');
 });
 
-test('la-liste-des-apprenants-est-accessible-avec-inertia', function () {
-    $response = $this->get('/apprenants');
-    $response->assertInertia(fn ($page) => $page
-        ->component('apprenants/index')
-        ->has('apprenants'));
-});
 
-
-/* Tests pour la création d'un apprenant */
-
-test('la-creation-dun-apprenant-est-accessible', function () {
-    $response = $this->get('/apprenants/create');
-    $response->assertStatus(200);
-});
-
-test('la-creation-dun-apprenant-est-accessible-avec-inertia', function () {
-    $response = $this->get('/apprenants/create');
-    $response->assertInertia(fn ($page) => $page
-        ->component('apprenants/create'));
-});
+/* Création */
 
 test('la-creation-dun-apprenant-fonctionne', function () {
-    $apprenantData = [
-        'nom' => 'Doe',
-        'prenom' => 'John',
-        'date_naiss' => '2000-01-01',
-        'niveau' => 'Débutant',
-        'descriptif' => 'Un apprenant motivé.',
-        'accord_donnees' => true,
-        'enneagramme' => null,
-        'disc' => null,
-        'mdp' => bcrypt('password'),
-    ];
+    $this->post('/apprenants', donneesApprenant())->assertStatus(201);
 
-    $response = $this->post('/apprenants', $apprenantData);
-    $response->assertStatus(201);
-
-    $this->assertDatabaseHas('apprenants', [
-        'nom' => 'Doe',
-        'prenom' => 'John',
-    ]);
-});
-
-test('la-creation-dun-apprenant-fonctionne-avec-inertia', function () {
-    $apprenantData = [
-        'nom' => 'Doe',
-        'prenom' => 'John',
-        'date_naiss' => '2000-01-01',
-        'niveau' => 'Débutant',
-        'descriptif' => 'Un apprenant motivé.',
-        'accord_donnees' => true,
-        'enneagramme' => null,
-        'disc' => null,
-        'mdp' => bcrypt('password'),
-    ];
-
-    $response = $this->post('/apprenants', $apprenantData);
-    $response->assertStatus(201);
-
-    $this->assertDatabaseHas('apprenants', [
-        'nom' => 'Doe',
-        'prenom' => 'John',
-    ]);
+    $this->assertDatabaseHas('apprenants', ['nom' => 'Doe', 'prenom' => 'John']);
 });
 
 
-/* Tests pour la visualisation d'un apprenant */
+/* Modification */
 
-test('la-visualisation-dun-apprenant-est-accessible', function () {
-    $apprenant = \App\Models\Apprenant::factory()->create();
-    $response = $this->get("/apprenants/{$apprenant->id_appr}");
-    $response->assertStatus(200);
-});
-
-test('la-visualisation-dun-apprenant-est-accessible-avec-inertia', function () {
-    $apprenant = \App\Models\Apprenant::factory()->create();
-    $response = $this->get("/apprenants/{$apprenant->id_appr}");
-    $response->assertInertia(fn ($page) => $page
-        ->component('apprenants/show')
-        ->has('apprenant'));
-});
-
-
-/* Tests pour la modification d'un apprenant */
-
-test('la-modification-dun-apprenant-est-accessible', function () {
-    $apprenant = \App\Models\Apprenant::factory()->create();
-    $response = $this->get("/apprenants/{$apprenant->id_appr}/edit");
-    $response->assertStatus(200);
-});
-
-test('la-modification-dun-apprenant-est-accessible-avec-inertia', function () {
-    $apprenant = \App\Models\Apprenant::factory()->create();
-    $response = $this->get("/apprenants/{$apprenant->id_appr}/edit");
-    $response->assertInertia(fn ($page) => $page
-        ->component('apprenants/edit')
-        ->has('apprenant'));
-});
-
-test('la-modification-dun-apprenant-fonctionne-avec-inertia', function () {
-    $apprenant = \App\Models\Apprenant::factory()->create();
-    $updatedData = [
+test('la-modification-dun-apprenant-fonctionne', function () {
+    $apprenant = Apprenant::factory()->create();
+    $data = donneesApprenant([
         'nom' => 'Smith',
         'prenom' => 'Jane',
         'date_naiss' => '1995-05-15',
         'niveau' => 'Intermédiaire',
         'descriptif' => 'Une apprenante motivée.',
-        'accord_donnees' => true,
-        'enneagramme' => null,
-        'disc' => null,
         'mdp' => bcrypt('newpassword'),
-    ];
+    ]);
 
-    $response = $this->put("/apprenants/{$apprenant->id_appr}", $updatedData);
-    $response->assertStatus(200);
+    $this->put("/apprenants/{$apprenant->id_appr}", $data)->assertStatus(200);
 
     $this->assertDatabaseHas('apprenants', [
         'id_appr' => $apprenant->id_appr,
@@ -193,91 +137,35 @@ test('la-modification-dun-apprenant-fonctionne-avec-inertia', function () {
 });
 
 
-/* Tests pour la suppression d'un apprenant */
+/* Suppression */
 
 test('la-suppression-dun-apprenant-fonctionne', function () {
-    $apprenant = \App\Models\Apprenant::factory()->create();
-    $response = $this->delete("/apprenants/{$apprenant->id_appr}");
-    $response->assertStatus(200);
+    $apprenant = Apprenant::factory()->create();
 
-    $this->assertDatabaseMissing('apprenants', [
-        'id_appr' => $apprenant->id_appr,
-    ]);
-});
+    $this->delete("/apprenants/{$apprenant->id_appr}")->assertStatus(200);
 
-test('la-suppression-dun-apprenant-fonctionne-avec-inertia', function () {
-    $apprenant = \App\Models\Apprenant::factory()->create();
-    $response = $this->delete("/apprenants/{$apprenant->id_appr}");
-    $response->assertStatus(200);
-
-    $this->assertDatabaseMissing('apprenants', [
-        'id_appr' => $apprenant->id_appr,
-    ]);
+    $this->assertDatabaseMissing('apprenants', ['id_appr' => $apprenant->id_appr]);
 });
 
 
-/* Tests pour les données invalides */
+/* Données invalides */
 
 test('la-creation-dun-apprenant-invalide-renvoie-une-erreur', function () {
-    $invalidData = [
-        'nom' => '',
-        'prenom' => '',
-        'date_naiss' => 'invalid-date',
-        'niveau' => '',
-        'descriptif' => '',
-        'accord_donnees' => 'not-a-boolean',
-    ];
-
-    $response = $this->post('/apprenants', $invalidData);
-    $response->assertStatus(422);
+    $this->post('/apprenants', donneesApprenantInvalides())->assertStatus(422);
 });
 
 test('la-modification-dun-apprenant-invalide-renvoie-une-erreur', function () {
-    $apprenant = \App\Models\Apprenant::factory()->create();
-    $invalidData = [
-        'nom' => '',
-        'prenom' => '',
-        'date_naiss' => 'invalid-date',
-        'niveau' => '',
-        'descriptif' => '',
-        'accord_donnees' => 'not-a-boolean',
-    ];
+    $apprenant = Apprenant::factory()->create();
 
-    $response = $this->put("/apprenants/{$apprenant->id_appr}", $invalidData);
-    $response->assertStatus(422);
-});
-
-test('la-suppression-dun-apprenant-inexistant-renvoie-une-erreur', function () {
-    $response = $this->delete('/apprenants/999999');
-    $response->assertStatus(404);
-});
-
-test('la-visualisation-dun-apprenant-inexistant-renvoie-une-erreur', function () {
-    $response = $this->get('/apprenants/999999');
-    $response->assertStatus(404);
-});
-
-test('la-modification-dun-apprenant-inexistant-renvoie-une-erreur', function () {
-    $updatedData = [
-        'nom' => 'Smith',
-        'prenom' => 'Jane',
-        'date_naiss' => '1995-05-15',
-        'niveau' => 'Intermédiaire',
-        'descriptif' => 'Une apprenante motivée.',
-        'accord_donnees' => true,
-        'enneagramme' => null,
-        'disc' => null,
-        'mdp' => bcrypt('newpassword'),
-    ];
-
-    $response = $this->put('/apprenants/999999', $updatedData);
-    $response->assertStatus(404);
-});
-
-test('l-affichage-dun-identifiant-inexistant-renvoie-une-erreur', function () {
-    $response = $this->get('/apprenants/999999');
-    $response->assertStatus(404);
+    $this->put("/apprenants/{$apprenant->id_appr}", donneesApprenantInvalides())
+        ->assertStatus(422);
 });
 
 
+/* Apprenant inexistant */
 
+test('une-requete-sur-un-apprenant-inexistant-renvoie-404', function (string $method) {
+    $data = $method === 'put' ? donneesApprenant() : [];
+
+    $this->{$method}('/apprenants/' . ID_INEXISTANT, $data)->assertStatus(404);
+})->with(['get', 'put', 'delete']);
