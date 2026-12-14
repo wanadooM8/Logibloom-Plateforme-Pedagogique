@@ -8,15 +8,17 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
+     *
+     * Les apprenants concernés par un graphique sont dans la table `concerner`.
      */
     public function up(): void
     {
         Schema::create('graphiques', function (Blueprint $table) {
             $table->id('id_graphique');
-            $table->json('parametres_JSON');
-            $table->string('type');
-            $table->foreignId('apprenant_id')->constrained('apprenants', 'id_appr');
+            $table->json('parametres_json');
+            $table->unsignedTinyInteger('type')->comment('1 : ligne, 2 : radar, 3 : barres, 4 : nuage');
             $table->timestamps();
+            $table->timestamp('ended_at')->nullable();
         });
     }
 
