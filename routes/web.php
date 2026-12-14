@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\ApprenantController;
+use App\Http\Controllers\SeanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware('auth:professeur')->group(function () {
     Route::inertia('/accueil', 'Dashboard')->name('professeur.dashboard');
+    Route::resource('seances', SeanceController::class);
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
