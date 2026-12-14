@@ -1,12 +1,12 @@
 <script lang="ts">
-    import { Link } from '@inertiajs/svelte';
-    import type { Snippet } from 'svelte';
-    import Logo from '@/components/AppLogo.svelte';
-    import { home } from '@/routes';
+    import { Link } from "@inertiajs/svelte";
+    import type { Snippet } from "svelte";
+    import Logo from "@/components/AppLogo.svelte";
+    import { home } from "@/routes";
 
     let {
-        title = '',
-        description = '',
+        title = "",
+        description = "",
         children,
     }: {
         title?: string;
@@ -18,7 +18,11 @@
 <main class="auth-shell">
     <section class="auth-panel">
         <div class="flex justify-center">
-            <Link href={home()} class="inline-flex" aria-label="LogiBloom, accueil">
+            <Link
+                href={home()}
+                class="inline-flex"
+                aria-label="LogiBloom, accueil"
+            >
                 <Logo />
             </Link>
         </div>
@@ -36,12 +40,10 @@
             {/if}
             {@render children?.()}
         </div>
-
     </section>
 </main>
 
 <style>
-
     .auth-shell {
         display: flex;
         align-items: center;
@@ -85,27 +87,6 @@
         --lb-on-primary: #fff;
     }
 
-    .auth-logo {
-        display: inline-flex;
-        align-self: flex-start;
-        color: inherit;
-        text-decoration: none;
-    }
-
-    .auth-logo :global(.logo) {
-        gap: 0.75rem;
-        color: #222956;
-        --lb-brand: #222956;
-    }
-
-    .auth-logo :global(.logo svg) {
-        width: 2.75rem;
-    }
-
-    .auth-logo :global(.logo span) {
-        font-size: 1.5rem;
-    }
-
     .auth-content {
         display: flex;
         flex-direction: column;
@@ -123,8 +104,12 @@
         max-width: 100%;
     }
 
-    .auth-content :global(a) { color: #5b21b6; }
-    .auth-content :global(a:hover) { color: #4c1d95; }
+    .auth-content :global(a) {
+        color: #5b21b6;
+    }
+    .auth-content :global(a:hover) {
+        color: #4c1d95;
+    }
 
     .auth-heading {
         min-width: 0;
@@ -150,6 +135,8 @@
     }
 
     @media (min-width: 640px) {
-        .auth-panel { padding: 2rem; }
+        .auth-panel {
+            padding: 2rem;
+        }
     }
 </style>
