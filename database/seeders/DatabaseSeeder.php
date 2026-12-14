@@ -12,16 +12,29 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Seed the application's database.
+     *
+     * L'ordre compte : chaque seeder s'appuie sur les données des précédents.
      */
     public function run(): void
     {
-        $this->call(ProfesseurSeeder::class);
-
         Professeur::factory()->create([
             'nom' => 'Test',
             'prenom' => 'Professeur',
             'email' => 'test@example.com',
             'mdp' => 'password',
+        ]);
+
+        $this->call([
+            ProfesseurSeeder::class,
+            MatiereSeeder::class,
+            NotionSeeder::class,
+            ParcoursSeeder::class,
+            MetriqueSeeder::class,
+            ApprenantSeeder::class,
+            ResponsableLegalSeeder::class,
+            SeanceSeeder::class,
+            EvaluationSeeder::class,
+            GraphiqueSeeder::class,
         ]);
     }
 }
