@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Apprenant;
+use App\Models\Professeur;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,11 +19,6 @@ class ApprenantFactory extends Factory
     protected $model = Apprenant::class;
 
     /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $mdp;
-
-    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>
@@ -32,14 +28,14 @@ class ApprenantFactory extends Factory
         return [
             'nom' => fake()->lastName(),
             'prenom' => fake()->firstName(),
-            'email' => fake()->unique()->safeEmail(),
-            'date_naiss' => fake()->date(),
-            'niveau' => fake()->word(),
-            'descriptif' => fake()->paragraph(),
+            'date_naiss' => fake()->dateTimeBetween('-17 years', '-10 years')->format('Y-m-d'),
+            'niveau' => fake()->randomElement(['6ème', '5ème', '4ème', '3ème', '2nde', '1ère', 'Terminale']),
+            'descriptif' => fake()->optional()->text(150),
             'accord_donnees' => fake()->boolean(),
-            'enneagramme' => fake()->optional()->word(),
-            'disc' => fake()->optional()->word(),
-            'mdp' => static::$mdp ?? fake()->password(),
+            'enneagramme' => fake()->optional()->randomElement(array_map(fn (int $type): string => "Type {$type}", range(1, 9))),
+            'disc' => fake()->optional()->randomElement(['Dominant', 'Influent', 'Stable', 'Consciencieux']),
+            'mdp' => null,
+            'id_prof' => Professeur::factory(),
         ];
     }
 }
