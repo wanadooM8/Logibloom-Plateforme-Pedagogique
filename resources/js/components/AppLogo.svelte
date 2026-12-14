@@ -4,7 +4,7 @@
 </script>
 
 <div
-    class="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground"
+    class="inline-flex items-center justify-center text-sidebar-primary-foreground"
 >
     <AppLogoIcon />
 </div>
