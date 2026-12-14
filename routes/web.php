@@ -6,6 +6,7 @@ Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware('auth:professeur')->group(function () {
     Route::inertia('/accueil', 'Dashboard')->name('professeur.dashboard');
+    Route::inertia('/plus', 'Plus')->name('professeur.plus');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
