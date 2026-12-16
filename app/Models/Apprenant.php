@@ -121,4 +121,9 @@ class Apprenant extends Model
     {
         return $this->hasMany(EvaluerM::class, 'id_appr', 'id_appr');
     }
+
+    public static function pourProfesseur(int $idProfesseur)
+    {
+        return static::query()->where('id_prof', $idProfesseur);
+    }
 }

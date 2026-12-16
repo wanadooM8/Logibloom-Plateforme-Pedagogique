@@ -74,11 +74,18 @@ class Notion extends Model
         return $this->hasMany(Notion::class, 'id_notion_parente', 'id_notion');
     }
 
+
     /**
      * @return HasMany<EvaluerN, $this>
      */
     public function evaluations(): HasMany
     {
         return $this->hasMany(EvaluerN::class, 'id_notion', 'id_notion');
+    }
+
+    public static function pourProfesseur(int $idProfesseur)
+    {
+        return static::query()
+            ->whereHas('matiere', fn ($matiere) => $matiere->where('id_prof', $idProfesseur));
     }
 }
