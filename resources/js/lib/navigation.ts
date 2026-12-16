@@ -1,7 +1,6 @@
 import CalendarDays from '@lucide/svelte/icons/calendar-days';
 import Gauge from '@lucide/svelte/icons/gauge';
 import House from '@lucide/svelte/icons/house';
-import Lightbulb from '@lucide/svelte/icons/lightbulb';
 import Route from '@lucide/svelte/icons/route';
 import UsersRound from '@lucide/svelte/icons/users-round';
 import { dashboard as accueil } from '@/routes/professeur';
