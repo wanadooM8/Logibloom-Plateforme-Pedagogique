@@ -74,7 +74,6 @@ class Notion extends Model
         return $this->hasMany(Notion::class, 'id_notion_parente', 'id_notion');
     }
 
-
     /**
      * @return HasMany<EvaluerN, $this>
      */
