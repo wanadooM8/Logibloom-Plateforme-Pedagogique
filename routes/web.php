@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ApprenantController;
+use App\Http\Controllers\NotionController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -14,5 +15,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::resource('apprenants', ApprenantController::class);
+
+Route::resource('notions', NotionController::class);
 
 require __DIR__.'/settings.php';
