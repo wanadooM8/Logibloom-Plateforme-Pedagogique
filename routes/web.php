@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ApprenantController;
+use App\Http\Controllers\MetriqueController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -8,6 +9,7 @@ Route::inertia('/', 'Welcome')->name('home');
 Route::middleware('auth:professeur')->group(function () {
     Route::inertia('/accueil', 'Dashboard')->name('professeur.dashboard');
     Route::inertia('/plus', 'Plus')->name('professeur.plus');
+    Route::resource('metriques', MetriqueController::class)->except('show');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
