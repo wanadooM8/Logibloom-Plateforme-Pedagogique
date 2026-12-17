@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ApprenantController;
+use App\Http\Controllers\SeanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -8,6 +9,7 @@ Route::inertia('/', 'Welcome')->name('home');
 Route::middleware('auth:professeur')->group(function () {
     Route::inertia('/accueil', 'Dashboard')->name('professeur.dashboard');
     Route::inertia('/plus', 'Plus')->name('professeur.plus');
+    Route::resource('seances', SeanceController::class);
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -15,5 +17,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::resource('apprenants', ApprenantController::class);
-
 require __DIR__.'/settings.php';

@@ -19,7 +19,8 @@
 
 <Breadcrumb>
     <BreadcrumbList>
-        {#each breadcrumbs as item, index (item.href)}
+        <!-- Clé par position : deux entrées peuvent pointer vers la même URL. -->
+        {#each breadcrumbs as item, index (`${index}-${item.title}`)}
             <BreadcrumbItem>
                 {#if index === breadcrumbs.length - 1}
                     <BreadcrumbPage>{item.title}</BreadcrumbPage>
