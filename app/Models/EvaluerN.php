@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id_seance
  * @property int $id_notion
  * @property string $max_note
- * @property string $note
+ * @property string|null $note Vide tant que la séance n’est pas évaluée.
  * @property int $coef
  * @property string|null $commentaire
  * @property AttributionCausale|null $attribution_causale
