@@ -12,11 +12,11 @@ Route::middleware('auth:professeur')->group(function () {
     Route::inertia('/plus', 'Plus')->name('professeur.plus');
     Route::resource('metriques', MetriqueController::class)->except('show');
     Route::resource('seances', SeanceController::class);
+    Route::resource('apprenants', ApprenantController::class);
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 });
 
-Route::resource('apprenants', ApprenantController::class);
 require __DIR__.'/settings.php';
