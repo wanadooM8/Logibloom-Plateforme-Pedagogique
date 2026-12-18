@@ -84,4 +84,9 @@ class Matiere extends Model
             ->withPivot(Inscrire::COLONNES)
             ->withTimestamps();
     }
+
+    public static function pourProfesseur(int $idProfesseur)
+    {
+        return static::query()->where('id_prof', $idProfesseur);
+    }
 }
