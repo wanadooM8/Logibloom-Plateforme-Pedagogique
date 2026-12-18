@@ -13,12 +13,11 @@ function donneesApprenant(array $overrides = []): array
         'nom' => 'Doe',
         'prenom' => 'John',
         'date_naiss' => '2000-01-01',
-        'niveau' => 'Débutant',
+        'niveau' => 'Sixième',
         'descriptif' => 'Un apprenant motivé.',
         'accord_donnees' => true,
         'enneagramme' => null,
         'disc' => null,
-        'mdp' => bcrypt('password'),
     ], $overrides);
 }
 
@@ -37,8 +36,14 @@ function donneesApprenantInvalides(): array
 const ID_INEXISTANT = 999999;
 
 beforeEach(function () {
-    $this->actingAs(Professeur::factory()->create(), 'professeur');
+    $this->professeur = Professeur::factory()->create();
+    $this->actingAs($this->professeur, 'professeur');
 });
+
+function apprenantDuProfesseur(Professeur $professeur, array $attributs = []): Apprenant
+{
+    return Apprenant::factory()->create(['id_prof' => $professeur->id_prof, ...$attributs]);
+}
 
 /* Structure de la table et du modèle */
 
@@ -85,7 +90,7 @@ test('le-mot-de-passe-de-la-table-apprenant-est-cache', function () {
 describe('pages', function () {
     beforeEach(function () {
         $this->withoutVite();
-        $this->apprenant = Apprenant::factory()->create();
+        $this->apprenant = apprenantDuProfesseur($this->professeur);
     });
 
     dataset('pages', [
@@ -112,38 +117,42 @@ test('la-creation-dun-apprenant-fonctionne', function () {
     $this->post('/apprenants', donneesApprenant())
         ->assertRedirect(route('apprenants.index'));
 
-    $this->assertDatabaseHas('apprenants', ['nom' => 'Doe', 'prenom' => 'John']);
+    $this->assertDatabaseHas('apprenants', [
+        'nom' => 'Doe',
+        'prenom' => 'John',
+        'id_prof' => $this->professeur->id_prof,
+    ]);
 });
 
 /* Modification */
 
 test('la-modification-dun-apprenant-fonctionne', function () {
-    $apprenant = Apprenant::factory()->create();
+    $apprenant = apprenantDuProfesseur($this->professeur);
     $data = donneesApprenant([
         'nom' => 'Smith',
         'prenom' => 'Jane',
         'date_naiss' => '1995-05-15',
-        'niveau' => 'Avancé',
+        'niveau' => 'Cinquième',
         'descriptif' => 'Une apprenante motivée.',
-        'mdp' => bcrypt('newpassword'),
     ]);
 
-    $this->put("/apprenants/{$apprenant->id_appr}", $data)->assertStatus(200);
+    $this->put("/apprenants/{$apprenant->id_appr}", $data)
+        ->assertRedirect(route('apprenants.show', $apprenant));
 
     $this->assertDatabaseHas('apprenants', [
         'id_appr' => $apprenant->id_appr,
         'nom' => 'Smith',
         'prenom' => 'Jane',
-        'niveau' => 'Avancé',
+        'niveau' => 'Cinquième',
     ]);
 });
 
 /* Suppression */
 
 test('la-suppression-dun-apprenant-fonctionne', function () {
-    $apprenant = Apprenant::factory()->create();
+    $apprenant = apprenantDuProfesseur($this->professeur);
 
-    $this->delete("/apprenants/{$apprenant->id_appr}")->assertStatus(200);
+    $this->delete("/apprenants/{$apprenant->id_appr}")->assertRedirect(route('apprenants.index'));
 
     $this->assertDatabaseMissing('apprenants', ['id_appr' => $apprenant->id_appr]);
 });
@@ -155,7 +164,7 @@ test('la-creation-dun-apprenant-invalide-renvoie-une-erreur', function () {
 });
 
 test('la-modification-dun-apprenant-invalide-renvoie-une-erreur', function () {
-    $apprenant = Apprenant::factory()->create();
+    $apprenant = apprenantDuProfesseur($this->professeur);
 
     $this->putJson("/apprenants/{$apprenant->id_appr}", donneesApprenantInvalides())
         ->assertStatus(422);
@@ -168,3 +177,39 @@ test('une-requete-sur-un-apprenant-inexistant-renvoie-404', function (string $me
 
     $this->{$method}('/apprenants/'.ID_INEXISTANT, $data)->assertStatus(404);
 })->with(['get', 'put', 'delete']);
+
+/* Isolation entre professeurs */
+
+test('un-invite-est-redirige-vers-la-connexion', function () {
+    auth('professeur')->logout();
+    $apprenant = Apprenant::factory()->create();
+
+    $this->get(route('apprenants.index'))->assertRedirect(route('login'));
+    $this->get(route('apprenants.show', $apprenant))->assertRedirect(route('login'));
+    $this->post(route('apprenants.store'))->assertRedirect(route('login'));
+    $this->put(route('apprenants.update', $apprenant))->assertRedirect(route('login'));
+    $this->delete(route('apprenants.destroy', $apprenant))->assertRedirect(route('login'));
+
+    expect($apprenant->fresh())->not->toBeNull();
+});
+
+test('le-professeur-ne-voit-que-ses-apprenants', function () {
+    $this->withoutVite();
+    apprenantDuProfesseur($this->professeur);
+    apprenantDuProfesseur($this->professeur);
+    Apprenant::factory()->create();
+
+    $this->get(route('apprenants.index'))
+        ->assertInertia(fn ($page) => $page->has('apprenants', 2));
+});
+
+test('le-professeur-ne-peut-pas-acceder-aux-apprenants-dun-autre', function () {
+    $apprenant = Apprenant::factory()->create(['nom' => 'Dupont']);
+
+    $this->get(route('apprenants.show', $apprenant))->assertNotFound();
+    $this->get(route('apprenants.edit', $apprenant))->assertNotFound();
+    $this->put(route('apprenants.update', $apprenant), ['nom' => 'Pirate'])->assertNotFound();
+    $this->delete(route('apprenants.destroy', $apprenant))->assertNotFound();
+
+    expect($apprenant->fresh()->nom)->toBe('Dupont');
+});

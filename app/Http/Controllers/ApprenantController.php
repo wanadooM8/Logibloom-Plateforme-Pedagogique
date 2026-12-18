@@ -3,113 +3,104 @@
 namespace App\Http\Controllers;
 
 use App\Models\Apprenant;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
+/**
+ * Un professeur ne voit et ne modifie que ses propres apprenants :
+ * toutes les requêtes passent par la relation $professeur->apprenants().
+ */
 class ApprenantController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request): Response
     {
-        $apprenants = Apprenant::all();
-
         return Inertia::render('apprenants/index', [
-            'apprenants' => $apprenants,
+            'apprenants' => $request->user()->apprenants()->orderBy('nom')->orderBy('prenom')->get(),
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): Response
     {
-
         return Inertia::render('apprenants/create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'prenom' => 'required|string|max:255',
-            'nom' => 'required|string|max:255',
-            'niveau' => 'required|string|max:255',
+            'prenom' => 'required|string|max:50',
+            'nom' => 'required|string|max:50',
+            'niveau' => 'required|string|max:10',
             'date_naiss' => 'required|date|before:today',
             'accord_donnees' => 'required|boolean',
             'methode_profil' => 'nullable|in:DISC,Ennéagramme',
-            'type_profil' => 'nullable|string|max:255',
-            'descriptif' => 'nullable|string|max:255',
+            'type_profil' => 'nullable|required_with:methode_profil|string|max:15',
+            'descriptif' => 'nullable|string|max:150',
         ]);
 
-        Apprenant::create([
+        $methode = $data['methode_profil'] ?? null;
+
+        $request->user()->apprenants()->create([
             'nom' => $data['nom'],
             'prenom' => $data['prenom'],
             'niveau' => $data['niveau'],
             'date_naiss' => $data['date_naiss'],
-            'descriptif' => $data['descriptif'] ?? '',
+            'descriptif' => $data['descriptif'] ?? null,
             'accord_donnees' => $data['accord_donnees'],
-            'id_prof' => auth('professeur')->id(),
-            'disc' => ($data['methode_profil'] ?? null) === 'DISC' ? ($data['type_profil'] ?? null) : null,
-            'enneagramme' => ($data['methode_profil'] ?? null) === 'Ennéagramme' ? ($data['type_profil'] ?? null) : null,
+            'disc' => $methode === 'DISC' ? $data['type_profil'] : null,
+            'enneagramme' => $methode === 'Ennéagramme' ? $data['type_profil'] : null,
         ]);
 
         return $request->boolean('inscrire_un_autre')
-            ? redirect()->route('apprenants.create')
-            : redirect()->route('apprenants.index');
+            ? to_route('apprenants.create')
+            : to_route('apprenants.index');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(Request $request, string $id): Response
     {
         return Inertia::render('apprenants/show', [
-            'apprenant' => Apprenant::findOrFail($id),
+            'apprenant' => $this->apprenantDuProfesseur($request, $id),
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(Request $request, string $id): Response
     {
         return Inertia::render('apprenants/edit', [
-            'apprenant' => Apprenant::findOrFail($id),
+            'apprenant' => $this->apprenantDuProfesseur($request, $id),
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id): RedirectResponse
     {
-        $apprenant = Apprenant::findOrFail($id);
-        $updated_data = $request->validate([
-            'nom' => 'sometimes|required|string|max:255',
-            'prenom' => 'sometimes|required|string|max:255',
-            'date_naiss' => 'sometimes|required|date',
-            'niveau' => 'sometimes|required|string|max:255',
-            'descriptif' => 'sometimes|required|string|max:255',
+        $apprenant = $this->apprenantDuProfesseur($request, $id);
+
+        $apprenant->update($request->validate([
+            'nom' => 'sometimes|required|string|max:50',
+            'prenom' => 'sometimes|required|string|max:50',
+            'date_naiss' => 'sometimes|required|date|before:today',
+            'niveau' => 'sometimes|required|string|max:10',
+            'descriptif' => 'nullable|string|max:150',
             'accord_donnees' => 'sometimes|required|boolean',
-            'enneagramme' => 'nullable|string|max:255',
-            'disc' => 'nullable|string|max:255',
-            'mdp' => 'nullable|string|max:255',
-        ]);
-        $apprenant->update($updated_data);
+            'enneagramme' => 'nullable|string|max:15',
+            'disc' => 'nullable|string|max:15',
+        ]));
+
+        return to_route('apprenants.show', $apprenant);
+    }
+
+    public function destroy(Request $request, string $id): RedirectResponse
+    {
+        $this->apprenantDuProfesseur($request, $id)->delete();
+
+        return to_route('apprenants.index');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Apprenant du professeur connecté, ou 404 s'il appartient à un autre professeur.
      */
-    public function destroy(string $id)
+    private function apprenantDuProfesseur(Request $request, string $id): Apprenant
     {
-        $apprenant = Apprenant::findOrFail($id);
-        $apprenant->delete();
-
-        return response()->json(['message' => 'Apprenant supprimé avec succès']);
+        return $request->user()->apprenants()->findOrFail($id);
     }
 }
