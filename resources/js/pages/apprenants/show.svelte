@@ -2,7 +2,7 @@
     import { Link, router } from '@inertiajs/svelte';
 
     type Apprenant = {
-        id: number;
+        id_appr: number;
         nom: string;
         prenom: string;
         niveau: string;
@@ -78,7 +78,7 @@
                 `Supprimer définitivement ${apprenant.prenom} ${apprenant.nom} ? Cette action est irréversible.`,
             )
         ) {
-            router.delete(`/apprenants/${apprenant.id}`);
+            router.delete(`/apprenants/${apprenant.id_appr}`);
         }
     }
 </script>
@@ -112,6 +112,13 @@
 
     <!-- Actions -->
     <div class="flex flex-wrap items-center gap-3">
+        <Link href={`/apprenants/${apprenant.id_appr}/edit`} class="btn-secondaire">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Modifier
+        </Link>
+
         <button
             type="button"
             onclick={supprimer}

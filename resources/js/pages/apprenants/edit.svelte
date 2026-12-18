@@ -18,7 +18,8 @@
     const form = useForm({
         nom: apprenant.nom,
         prenom: apprenant.prenom,
-        date_naiss: apprenant.date_naiss,
+        // Le modèle caste la date en ISO (2012-05-04T00:00:00Z) : l'input date attend AAAA-MM-JJ.
+        date_naiss: apprenant.date_naiss.slice(0, 10),
         niveau: apprenant.niveau,
         descriptif: apprenant.descriptif ?? '',
         accord_donnees: apprenant.accord_donnees,

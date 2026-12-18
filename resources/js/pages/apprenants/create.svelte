@@ -11,11 +11,10 @@
     ];
 
     const profils = {
-        DISC: ['Dominant (D)', 'Influent (I)', 'Stable (S)', 'Consciencieux (C)'],
+        // 15 caractères maximum (colonne disc)
+        DISC: ['Dominant', 'Influent', 'Stable', 'Consciencieux'],
         Ennéagramme: Array.from({ length: 9 }, (_, i) => `Type ${i + 1}`),
     };
-
-    const aujourdhui = new Date().toISOString().slice(0, 10);
 
     const form = useForm({
         prenom: '',
@@ -23,8 +22,6 @@
         niveau: '',
         parcours_id: null,
         date_naiss: '',
-        /*date_debut: aujourdhui,*/
-        /*date_fin: '',*/
         accord_donnees: '',
         methode_profil: '',
         type_profil: '',
@@ -50,14 +47,6 @@
 
     function onMethodeChange() {
         form.type_profil = '';
-    }
-
-    function formatDate(iso) {
-        if (!iso) return '—';
-        const texte = new Date(`${iso}T00:00:00`).toLocaleDateString('fr-FR', {
-            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
-        });
-        return texte.charAt(0).toUpperCase() + texte.slice(1);
     }
 
     function envoyer(autre) {
@@ -195,33 +184,9 @@
                 {@render erreur(form.errors.parcours_id)}
             </section>
 
-            <!-- 4. Dates -->
-             <!--
+            <!-- 3. Données personnelles -->
             <section class={carte}>
-                <h2 class="text-xl font-semibold">4. Quand commence-t-il ?</h2>
-                <p class="mt-1 text-xs text-slate-600">
-                    Les dates sont propres à cet élève. Vous pourrez les changer depuis sa fiche.
-                </p>
-
-                <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="date_debut" class="block text-sm font-semibold">Date de début</label>
-                        <p class="mb-2 mt-1 text-xs text-slate-600">Format jj/mm/aaaa.</p>
-                        <input id="date_debut" type="date" class={champ}  /> bind:value={form.date_debut}
-                        {@render erreur(form.errors.date_debut)}
-                    </div>
-                    <div>
-                        <label for="date_fin" class="block text-sm font-semibold">Date de fin prévue (facultatif)</label>
-                        <p class="mb-2 mt-1 text-xs text-slate-600">Laissez vide si aucune fin n’est prévue.</p> 
-                        <input id="date_fin" type="date" class={champ} />  min={form.date_debut} bind:value={form.date_fin}
-                        {@render erreur(form.errors.date_fin)}
-                    </div>
-                </div>
-            </section>-->
-
-            <!-- 5. Données personnelles -->
-            <section class={carte}>
-                <h2 class="text-xl font-semibold">5. Données personnelles</h2>
+                <h2 class="text-xl font-semibold">3. Données personnelles</h2>
 
                 <div class="mt-5 sm:max-w-[calc(50%-0.5rem)]">
                     <label for="accord" class="block text-sm font-semibold">Accord du responsable légal</label>
@@ -324,10 +289,6 @@
                 <div>
                     <dt class="text-xs text-slate-500">Parcours</dt>
                     <dd class="font-semibold">{parcoursChoisi?.nom ?? '—'}</dd>
-                </div>
-                <div>
-                    <dt class="text-xs text-slate-500">Début</dt>
-                    <dd class="font-semibold">{formatDate(form.date_debut)}</dd>
                 </div>
             </dl>
 

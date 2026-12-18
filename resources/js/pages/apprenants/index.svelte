@@ -10,7 +10,7 @@
     );
 
     function toggleTout(e) {
-        selection = e.target.checked ? apprenants.map((a) => a.id) : [];
+        selection = e.target.checked ? apprenants.map((a) => a.id_appr) : [];
     }
 
     function initiales(a) {
@@ -37,15 +37,17 @@
         </div>
 
         <div class="flex gap-3">
-            <Link
-                href="/apprenants/import"
-                class="inline-flex items-center gap-2 rounded-md border border-indigo-800 bg-white px-4 py-2 text-sm font-semibold text-indigo-900 hover:bg-indigo-50"
+            <!-- Import pas encore disponible : bouton désactivé plutôt qu'un lien vers une page inexistante -->
+            <button
+                type="button"
+                disabled
+                class="inline-flex cursor-not-allowed items-center gap-2 rounded-md border border-indigo-800 bg-white px-4 py-2 text-sm font-semibold text-indigo-900 opacity-50"
             >
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3M12 4v12m0-12l-4 4m4-4l4 4" />
                 </svg>
                 Importer une liste
-            </Link>
+            </button>
 
             <Link
                 href="/apprenants/create"
