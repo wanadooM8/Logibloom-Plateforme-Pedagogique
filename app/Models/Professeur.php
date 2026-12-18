@@ -45,7 +45,8 @@ class Professeur extends Model
         ];
     }
 
-    public function matieres(){
-        return this->hasMany(Matiere::class, "id_matiere");
+    public function matieres()
+    {
+        return this->hasMany(Matiere::class, 'id_matiere');
     }
 }

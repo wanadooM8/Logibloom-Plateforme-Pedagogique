@@ -12,6 +12,7 @@ class ApprenantController extends Controller
     public function index()
     {
         $appreants = Apprenant::all();
+
         return $appreants;
     }
 
@@ -39,6 +40,7 @@ class ApprenantController extends Controller
             'disc' => 'nullable|string|max:255',
             'mdp' => 'nullable|string|max:255',
         ]);
+
         return Apprenant::create($new_apprenant);
     }
 
@@ -85,6 +87,7 @@ class ApprenantController extends Controller
     {
         $apprenant = Apprenant::findOrFail($id);
         $apprenant->delete();
+
         return response()->json(['message' => 'Apprenant supprimé avec succès']);
     }
 }
