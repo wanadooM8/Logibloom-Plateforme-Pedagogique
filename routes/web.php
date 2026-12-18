@@ -14,6 +14,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 });
 
-Route::resource('apprenants', ApprenantController::class);
+Route::resource('apprenants', ApprenantController::class)
+    ->middleware('auth:professeur');
 
 require __DIR__.'/settings.php';

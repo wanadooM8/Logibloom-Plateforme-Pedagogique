@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Apprenant;
+use App\Models\Professeur;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Schema;
 
@@ -35,6 +36,9 @@ function donneesApprenantInvalides(): array
 
 const ID_INEXISTANT = 999999;
 
+beforeEach(function () {
+    $this->actingAs(Professeur::factory()->create(), 'professeur');
+});
 
 /* Structure de la table et du modèle */
 
@@ -50,12 +54,11 @@ test('la-table-apprenant-a-les-bonnes-relations', function () {
     expect($apprenant->matieres)->toBeInstanceOf(Collection::class);
 });
 
-
 /* Clé primaire */
 
 describe('cle primaire', function () {
     test('est id_appr, auto-incrémentée et de type entier', function () {
-        $model = new Apprenant();
+        $model = new Apprenant;
 
         expect($model->getKeyName())->toBe('id_appr')
             ->and($model->getIncrementing())->toBeTrue()
@@ -70,14 +73,12 @@ describe('cle primaire', function () {
     });
 });
 
-
 /* Mot de passe */
 
 test('le-mot-de-passe-de-la-table-apprenant-est-cache', function () {
     $apprenant = Apprenant::factory()->create();
     expect($apprenant->toArray())->not->toHaveKey('mdp');
 });
-
 
 /* Pages accessibles (GET) */
 
@@ -88,8 +89,8 @@ describe('pages', function () {
     });
 
     dataset('pages', [
-        'liste'        => ['/apprenants', 'apprenants/index', 'apprenants'],
-        'création'     => ['/apprenants/create', 'apprenants/create', null],
+        'liste' => ['/apprenants', 'apprenants/index', 'apprenants'],
+        'création' => ['/apprenants/create', 'apprenants/create', null],
         'visualisation' => [fn (Apprenant $apprenant) => "/apprenants/{$apprenant->id_appr}", 'apprenants/show', 'apprenant'],
         'modification' => [fn (Apprenant $apprenant) => "/apprenants/{$apprenant->id_appr}/edit", 'apprenants/edit', 'apprenant'],
     ]);
@@ -105,7 +106,6 @@ describe('pages', function () {
     })->with('pages');
 });
 
-
 /* Création */
 
 test('la-creation-dun-apprenant-fonctionne', function () {
@@ -114,7 +114,6 @@ test('la-creation-dun-apprenant-fonctionne', function () {
 
     $this->assertDatabaseHas('apprenants', ['nom' => 'Doe', 'prenom' => 'John']);
 });
-
 
 /* Modification */
 
@@ -139,7 +138,6 @@ test('la-modification-dun-apprenant-fonctionne', function () {
     ]);
 });
 
-
 /* Suppression */
 
 test('la-suppression-dun-apprenant-fonctionne', function () {
@@ -149,7 +147,6 @@ test('la-suppression-dun-apprenant-fonctionne', function () {
 
     $this->assertDatabaseMissing('apprenants', ['id_appr' => $apprenant->id_appr]);
 });
-
 
 /* Données invalides */
 
@@ -164,11 +161,10 @@ test('la-modification-dun-apprenant-invalide-renvoie-une-erreur', function () {
         ->assertStatus(422);
 });
 
-
 /* Apprenant inexistant */
 
 test('une-requete-sur-un-apprenant-inexistant-renvoie-404', function (string $method) {
     $data = $method === 'put' ? donneesApprenant() : [];
 
-    $this->{$method}('/apprenants/' . ID_INEXISTANT, $data)->assertStatus(404);
+    $this->{$method}('/apprenants/'.ID_INEXISTANT, $data)->assertStatus(404);
 })->with(['get', 'put', 'delete']);

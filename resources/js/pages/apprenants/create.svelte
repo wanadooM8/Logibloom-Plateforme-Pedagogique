@@ -20,12 +20,12 @@
     const form = useForm({
         prenom: '',
         nom: '',
-        classe: '',
+        niveau: '',
         parcours_id: null,
         date_naiss: '',
         /*date_debut: aujourdhui,*/
         /*date_fin: '',*/
-        accord_responsable: '',
+        accord_donnees: '',
         methode_profil: '',
         type_profil: '',
         email_parent: '',
@@ -37,14 +37,14 @@
     // Parcours proposés pour la classe choisie en premier, puis les autres
     const parcoursTries = $derived(
         [...parcours].sort(
-            (a, b) => Number(b.niveau === form.classe) - Number(a.niveau === form.classe)
+            (a, b) => Number(b.niveau === form.niveau) - Number(a.niveau === form.niveau)
         )
     );
     const parcoursVisibles = $derived(voirTous ? parcoursTries : parcoursTries.slice(0, 3));
     const parcoursChoisi = $derived(parcours.find((p) => p.id === form.parcours_id));
 
     function onClasseChange() {
-        const propose = parcours.find((p) => p.niveau === form.classe);
+        const propose = parcours.find((p) => p.niveau === form.niveau);
         if (propose) form.parcours_id = propose.id;
     }
 
@@ -117,17 +117,17 @@
 
                 <div class="mt-5 grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="classe" class="mb-2 block text-sm font-semibold">Classe</label>
+                        <label for="niveau" class="mb-2 block text-sm font-semibold">Classe</label>
                         <p class="mb-2 mt-1 text-xs text-slate-600">
                             Elle sert à vous proposer le parcours de ce niveau et à adapter le vocabulaire des séances.
                         </p>
-                        <select id="classe" class={champ} bind:value={form.classe} onchange={onClasseChange}>
+                        <select id="niveau" class={champ} bind:value={form.niveau} onchange={onClasseChange}>
                             <option value="" disabled>Choisissez</option>
                             {#each classes as classe}
                                 <option value={classe}>{classe}</option>
                             {/each}
                         </select>
-                        {@render erreur(form.errors.classe)}
+                        {@render erreur(form.errors.niveau)}
                     </div>
                     <div>
                         <label for="date_naiss" class="mb-2 block text-sm font-semibold">Date de naissance</label>
@@ -166,13 +166,13 @@
                                         {p.matieres_count} matières · {p.notions_count} notions
                                     </p>
                                 </div>
-                                {#if form.classe && p.niveau === form.classe}
+                                {#if form.niveau && p.niveau === form.niveau}
                                     <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-600 px-3 py-1 text-xs font-semibold text-sky-700">
                                         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <circle cx="12" cy="12" r="9" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 12l3 3 5-6" />
                                         </svg>
-                                        Proposé pour la classe {form.classe}
+                                        Proposé pour la classe {form.niveau}
                                     </span>
                                 {/if}
                             </label>
@@ -228,12 +228,12 @@
                     <p class="mb-2 mt-1 text-xs text-slate-600">
                         Obligatoire : les données d’un élève ne sont enregistrées qu’avec cet accord.
                     </p>
-                    <select id="accord" class={champ} bind:value={form.accord_responsable}>
+                    <select id="accord" class={champ} bind:value={form.accord_donnees}>
                         <option value="" disabled>Choisissez</option>
-                        <option value="oui">Accord obtenu</option>
-                        <option value="non">Accord non obtenu</option>
+                        <option value="1">Accord obtenu</option>
+                        <option value="0">Accord non obtenu</option>
                     </select>
-                    {@render erreur(form.errors.accord_responsable)}
+                    {@render erreur(form.errors.accord_donnees)}
                 </div>
 
                 <div class="mt-6 grid gap-4 sm:grid-cols-2">
@@ -315,7 +315,7 @@
                     <dt class="text-xs text-slate-500">Élève</dt>
                     <dd class="font-semibold">
                         {#if form.prenom || form.nom}
-                            {form.prenom} {form.nom}{form.classe ? ` · ${form.classe}` : ''}
+                            {form.prenom} {form.nom}{form.niveau ? ` · ${form.niveau}` : ''}
                         {:else}
                             —
                         {/if}

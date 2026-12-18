@@ -14,6 +14,7 @@ class ApprenantController extends Controller
     public function index()
     {
         $apprenants = Apprenant::all();
+
         return Inertia::render('apprenants/index', [
             'apprenants' => $apprenants,
         ]);
@@ -24,7 +25,7 @@ class ApprenantController extends Controller
      */
     public function create()
     {
-        
+
         return Inertia::render('apprenants/create');
     }
 
@@ -34,25 +35,26 @@ class ApprenantController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'prenom'             => 'required|string|max:255',
-            'nom'                => 'required|string|max:255',
-            'niveau'             => 'required|string|max:255',
-            'date_naiss'         => 'required|date|before:today',
-            'accord_donnees' => 'required|in:oui',
-            'methode_profil'     => 'nullable|in:DISC,Ennéagramme',
-            'type_profil'        => 'nullable|string|max:255',
-            'descriptif'         => 'nullable|string|max:255',
+            'prenom' => 'required|string|max:255',
+            'nom' => 'required|string|max:255',
+            'niveau' => 'required|string|max:255',
+            'date_naiss' => 'required|date|before:today',
+            'accord_donnees' => 'required|boolean',
+            'methode_profil' => 'nullable|in:DISC,Ennéagramme',
+            'type_profil' => 'nullable|string|max:255',
+            'descriptif' => 'nullable|string|max:255',
         ]);
 
         Apprenant::create([
-            'nom'            => $data['nom'],
-            'prenom'         => $data['prenom'],
-            'niveau'         => $data['niveau'],
-            'date_naiss'     => $data['date_naiss'],
-            'descriptif'     => $data['descriptif'] ?? '',
-            'accord_donnees' => true,
-            'disc'           => $data['methode_profil'] === 'DISC' ? $data['type_profil'] : null,
-            'enneagramme'    => $data['methode_profil'] === 'Ennéagramme' ? $data['type_profil'] : null,
+            'nom' => $data['nom'],
+            'prenom' => $data['prenom'],
+            'niveau' => $data['niveau'],
+            'date_naiss' => $data['date_naiss'],
+            'descriptif' => $data['descriptif'] ?? '',
+            'accord_donnees' => $data['accord_donnees'],
+            'id_prof' => auth('professeur')->id(),
+            'disc' => ($data['methode_profil'] ?? null) === 'DISC' ? ($data['type_profil'] ?? null) : null,
+            'enneagramme' => ($data['methode_profil'] ?? null) === 'Ennéagramme' ? ($data['type_profil'] ?? null) : null,
         ]);
 
         return $request->boolean('inscrire_un_autre')
