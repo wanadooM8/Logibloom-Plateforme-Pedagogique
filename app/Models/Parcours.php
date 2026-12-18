@@ -56,4 +56,9 @@ class Parcours extends Model
     {
         return $this->belongsToMany(Matiere::class, 'contenir', 'id_parcours', 'id_matiere')->withTimestamps();
     }
+
+    public static function pourProfesseur(int $idProfesseur)
+    {
+        return static::query()->where('id_prof', $idProfesseur);
+    }
 }
