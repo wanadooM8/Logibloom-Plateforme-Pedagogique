@@ -12,9 +12,7 @@ class ApprenantController extends Controller
      */
     public function index()
     {
-        $appreants = Apprenant::all();
-
-        return $appreants;
+        return Apprenant::all();
     }
 
     /**
@@ -79,6 +77,8 @@ class ApprenantController extends Controller
             'mdp' => 'nullable|string|max:255',
         ]);
         $apprenant->update($updated_data);
+
+        return $apprenant;
     }
 
     /**
