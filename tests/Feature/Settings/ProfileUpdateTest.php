@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\User;
+use App\Models\Professeur;
 
 test('profile page is displayed', function () {
-    $user = User::factory()->create();
+    $user = Professeur::factory()->create();
 
     $response = $this
         ->actingAs($user)
@@ -13,12 +13,13 @@ test('profile page is displayed', function () {
 });
 
 test('profile information can be updated', function () {
-    $user = User::factory()->create();
+    $user = Professeur::factory()->create();
 
     $response = $this
         ->actingAs($user)
         ->patch(route('profile.update'), [
-            'name' => 'Test User',
+            'nom' => 'Martin',
+            'prenom' => 'Claire',
             'email' => 'test@example.com',
         ]);
 
@@ -28,18 +29,20 @@ test('profile information can be updated', function () {
 
     $user->refresh();
 
-    expect($user->name)->toBe('Test User');
+    expect($user->nom)->toBe('Martin');
+    expect($user->prenom)->toBe('Claire');
     expect($user->email)->toBe('test@example.com');
     expect($user->email_verified_at)->toBeNull();
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {
-    $user = User::factory()->create();
+    $user = Professeur::factory()->create();
 
     $response = $this
         ->actingAs($user)
         ->patch(route('profile.update'), [
-            'name' => 'Test User',
+            'nom' => 'Martin',
+            'prenom' => 'Claire',
             'email' => $user->email,
         ]);
 
@@ -51,7 +54,7 @@ test('email verification status is unchanged when the email address is unchanged
 });
 
 test('user can delete their account', function () {
-    $user = User::factory()->create();
+    $user = Professeur::factory()->create();
 
     $response = $this
         ->actingAs($user)
@@ -68,7 +71,7 @@ test('user can delete their account', function () {
 });
 
 test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
+    $user = Professeur::factory()->create();
 
     $response = $this
         ->actingAs($user)

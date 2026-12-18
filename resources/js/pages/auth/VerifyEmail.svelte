@@ -1,8 +1,8 @@
 <script module lang="ts">
     export const layout = {
-        title: 'Email verification',
+        title: 'Vérifier votre adresse e-mail',
         description:
-            'Please verify your email address by clicking on the link we just emailed to you.',
+            'Cliquez sur le lien que nous venons de vous envoyer pour vérifier votre adresse e-mail.',
     };
 </script>
 
@@ -22,12 +22,12 @@
     } = $props();
 </script>
 
-<AppHead title="Email verification" />
+<AppHead title="Vérification de l’adresse e-mail" />
 
 {#if status === 'verification-link-sent'}
     <div class="mb-4 text-center text-sm font-medium text-green-600">
-        A new verification link has been sent to the email address you provided
-        during registration.
+        Un nouveau lien de vérification vient d’être envoyé à l’adresse e-mail
+        utilisée lors de votre inscription.
     </div>
 {/if}
 
@@ -35,11 +35,11 @@
     {#snippet children({ processing })}
         <Button type="submit" disabled={processing} variant="secondary">
             {#if processing}<Spinner />{/if}
-            Resend verification email
+            Renvoyer l’e-mail de vérification
         </Button>
 
         <TextLink href={logout()} as="button" class="mx-auto block text-sm">
-            Log out
+            Se déconnecter
         </TextLink>
     {/snippet}
 </Form>

@@ -1,105 +1,130 @@
-<script module lang="ts">
-    export const layout = {
-        title: 'Log in to your account',
-        description: 'Enter your email and password below to log in',
-    };
-</script>
-
 <script lang="ts">
-    import { Form } from '@inertiajs/svelte';
+    import { inertia, router } from '@inertiajs/svelte';
     import AppHead from '@/components/AppHead.svelte';
-    import InputError from '@/components/InputError.svelte';
-    import PasswordInput from '@/components/PasswordInput.svelte';
-    import TextLink from '@/components/TextLink.svelte';
-    import { Button } from '@/components/ui/button';
-    import { Checkbox } from '@/components/ui/checkbox';
-    import { Input } from '@/components/ui/input';
-    import { Label } from '@/components/ui/label';
-    import { Spinner } from '@/components/ui/spinner';
+    import FormErrorSummary from '@/components/FormErrorSummary.svelte';
+    import PasswordField from '@/components/PasswordField.svelte';
+    import TextField from '@/components/TextField.svelte';
+    import { httpErrorMessage, networkErrorMessage } from '@/lib/form-errors';
     import { register } from '@/routes';
     import { store } from '@/routes/login';
-    import { request } from '@/routes/password';
-    import PasskeyVerify from '@/components/PasskeyVerify.svelte';
 
     let {
         status = '',
-        canResetPassword,
+        canResetPassword = false,
+        passwordRequestUrl = '',
     }: {
         status?: string;
-        canResetPassword: boolean;
+        canResetPassword?: boolean;
+        passwordRequestUrl?: string;
     } = $props();
+
+    let email = $state('');
+    let password = $state('');
+    let processing = $state(false);
+    let errors = $state<Record<string, string>>({});
+    let generalError = $state('');
+
+    function submit(event: SubmitEvent) {
+        event.preventDefault();
+
+        router.post(
+            store(),
+            { email, password },
+            {
+                preserveScroll: true,
+                onStart: () => {
+                    processing = true;
+                    errors = {};
+                    generalError = '';
+                },
+                onError: (serverErrors) => {
+                    errors = serverErrors as Record<string, string>;
+                    password = '';
+                },
+                onHttpException: (response) => {
+                    generalError = httpErrorMessage(response.status);
+
+                    return false;
+                },
+                onNetworkError: () => {
+                    generalError = networkErrorMessage;
+
+                    return false;
+                },
+                onFinish: () => (processing = false),
+            },
+        );
+    }
 </script>
 
-<AppHead title="Log in" />
+<AppHead title="Connexion" />
 
 {#if status}
-    <div class="mb-4 text-center text-sm font-medium text-green-600">
-        {status}
-    </div>
+    <div class="login-status" role="status">{status}</div>
 {/if}
 
-<PasskeyVerify />
+<h1 class="auth-title">Connexion</h1>
+<p class="auth-lead">Connectez-vous pour accéder à votre espace professeur.</p>
 
-<Form
-    {...store.form()}
-    resetOnSuccess={['password']}
-    class="flex flex-col gap-6"
->
-    {#snippet children({ errors, processing })}
-        <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    name="email"
-                    required
-                    autocomplete="email"
-                    placeholder="email@example.com"
-                />
-                <InputError message={errors.email} />
-            </div>
+<FormErrorSummary title="Connexion impossible" {errors} message={generalError} />
 
-            <div class="grid gap-2">
-                <div class="flex items-center justify-between">
-                    <Label for="password">Password</Label>
-                    {#if canResetPassword}
-                        <TextLink href={request()} class="text-sm">
-                            Forgot your password?
-                        </TextLink>
-                    {/if}
-                </div>
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    required
-                    autocomplete="current-password"
-                    placeholder="Password"
-                />
-                <InputError message={errors.password} />
-            </div>
+<p class="auth-note">Tous les champs sont obligatoires.</p>
 
-            <div class="flex items-center justify-between">
-                <Label for="remember" class="flex items-center space-x-3">
-                    <Checkbox id="remember" name="remember" />
-                    <span>Remember me</span>
-                </Label>
-            </div>
+<form class="auth-form" onsubmit={submit} novalidate>
+    <TextField
+        id="email"
+        name="email"
+        label="Adresse e-mail"
+        hint="Celle utilisée à la création du compte. Exemple : prenom.nom@exemple.fr"
+        type="email"
+        autocomplete="username"
+        inputmode="email"
+        maxlength={50}
+        required
+        bind:value={email}
+        error={errors.email}
+    />
 
-            <Button
-                type="submit"
-                class="mt-4 w-full"
-                disabled={processing}
-                data-test="login-button"
-            >
-                {#if processing}<Spinner />{/if}
-                Log in
-            </Button>
-        </div>
+    <PasswordField
+        id="password"
+        name="password"
+        label="Mot de passe"
+        autocomplete="current-password"
+        required
+        bind:value={password}
+        error={errors.password}
+    />
 
-        <div class="text-center text-sm text-muted-foreground">
-            Don't have an account?
-            <TextLink href={register()}>Sign up</TextLink>
-        </div>
-    {/snippet}
-</Form>
+    {#if canResetPassword && passwordRequestUrl}
+        <a class="forgot-link" href={passwordRequestUrl} use:inertia>Mot de passe oublié ?</a>
+    {/if}
+
+    <button class="auth-button" type="submit" disabled={processing}>
+        {processing ? 'Connexion en cours…' : 'Se connecter'}
+    </button>
+</form>
+
+<hr class="auth-separator" />
+
+<p class="auth-alt">Vous n’avez pas encore de compte ?</p>
+<a class="auth-button secondary" href={register().url} use:inertia>Créer un compte</a>
+
+<style>
+    .login-status {
+        margin-bottom: 1rem;
+        border: 1px solid #86efac;
+        border-radius: 0.5rem;
+        background: #f0fdf4;
+        padding: 0.75rem 1rem;
+        color: #166534;
+        font-size: 0.875rem;
+    }
+    .forgot-link {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+</style>

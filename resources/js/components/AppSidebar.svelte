@@ -1,11 +1,7 @@
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
-    import BookOpen from '@lucide/svelte/icons/book-open';
-    import FolderGit2 from '@lucide/svelte/icons/folder-git-2';
-    import LayoutGrid from '@lucide/svelte/icons/layout-grid';
     import type { Snippet } from 'svelte';
-    import AppLogo from '@/components/AppLogo.svelte';
-    import NavFooter from '@/components/NavFooter.svelte';
+    import AppLogoIcon from '@/components/AppLogoIcon.svelte';
     import NavMain from '@/components/NavMain.svelte';
     import NavUser from '@/components/NavUser.svelte';
     import {
@@ -13,13 +9,13 @@
         SidebarContent,
         SidebarFooter,
         SidebarHeader,
-        SidebarMenu,
-        SidebarMenuButton,
-        SidebarMenuItem,
     } from '@/components/ui/sidebar';
+    import {
+        sectionsPrincipales,
+        sectionsSecondaires,
+    } from '@/lib/navigation';
     import { toUrl } from '@/lib/utils';
-    import { dashboard } from '@/routes';
-    import type { NavItem } from '@/types';
+    import { dashboard as accueil } from '@/routes/professeur';
 
     let {
         children,
@@ -27,53 +23,33 @@
         children?: Snippet;
     } = $props();
 
-    const mainNavItems: NavItem[] = [
-        {
-            title: 'Dashboard',
-            href: dashboard(),
-            icon: LayoutGrid,
-        },
-    ];
-
-    const footerNavItems: NavItem[] = [
-        {
-            title: 'Repository',
-            href: 'https://github.com/laravel/svelte-starter-kit',
-            icon: FolderGit2,
-        },
-        {
-            title: 'Documentation',
-            href: 'https://laravel.com/docs/starter-kits#svelte',
-            icon: BookOpen,
-        },
-    ];
+    const mainNavItems = [...sectionsPrincipales, ...sectionsSecondaires];
 </script>
 
-<Sidebar collapsible="icon" variant="inset">
-    <SidebarHeader>
-        <SidebarMenu>
-            <SidebarMenuItem>
-                <SidebarMenuButton size="lg" asChild>
-                    {#snippet children(props)}
-                        <Link
-                            {...props}
-                            href={toUrl(dashboard())}
-                            class={props.class}
-                        >
-                            <AppLogo />
-                        </Link>
-                    {/snippet}
-                </SidebarMenuButton>
-            </SidebarMenuItem>
-        </SidebarMenu>
+<Sidebar
+    class="border-r border-sidebar-border [--sidebar-background:#ffffff] [--sidebar-foreground:#26332e] [--sidebar-accent:#e1f3e9] [--sidebar-accent-foreground:#087653] [--sidebar-border:#e5eee9] [--sidebar-ring:#10b981]"
+    collapsible="icon"
+    variant="sidebar"
+>
+    <SidebarHeader
+        class="h-16 justify-center px-4 py-2 group-data-[collapsible=icon]:h-12 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-2"
+    >
+        <Link
+            href={toUrl(accueil())}
+            class="flex min-h-11 items-center rounded-md group-data-[collapsible=icon]:[&_.logo-wordmark]:hidden"
+            aria-label="LogiBloom, accueil"
+        >
+            <AppLogoIcon size="sidebar" />
+        </Link>
     </SidebarHeader>
 
-    <SidebarContent>
+    <SidebarContent class="pt-0">
         <NavMain items={mainNavItems} />
     </SidebarContent>
 
-    <SidebarFooter>
-        <NavFooter items={footerNavItems} />
+    <SidebarFooter
+        class="mx-3 gap-0 border-t border-sidebar-border px-0 py-3 group-data-[collapsible=icon]:mx-2.5"
+    >
         <NavUser />
     </SidebarFooter>
 </Sidebar>

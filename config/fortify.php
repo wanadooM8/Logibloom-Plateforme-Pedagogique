@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'guard' => 'web',
+    'guard' => 'professeur',
 
     /*
     |--------------------------------------------------------------------------
@@ -28,7 +28,7 @@ return [
     |
     */
 
-    'passwords' => 'users',
+    'passwords' => 'professeurs',
 
     /*
     |--------------------------------------------------------------------------
@@ -73,7 +73,20 @@ return [
     |
     */
 
-    'home' => '/dashboard',
+    'home' => '/accueil',
+
+    'redirects' => [
+        'logout' => '/connexion',
+    ],
+
+    'paths' => [
+        'login' => '/connexion',
+        'logout' => '/deconnexion',
+        'password.request' => '/professor/forgot-password',
+        'password.email' => '/professor/forgot-password',
+        'password.reset' => '/professor/reset-password/{token}',
+        'password.update' => '/professor/reset-password',
+    ],
 
     /*
     |--------------------------------------------------------------------------
