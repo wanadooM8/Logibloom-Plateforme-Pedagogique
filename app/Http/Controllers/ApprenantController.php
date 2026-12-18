@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Apprenant;
 use Illuminate\Http\Request;
 
 class ApprenantController extends Controller
@@ -10,9 +9,9 @@ class ApprenantController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Apprenant::all();
+        return $request->user()->apprenants()->get();
     }
 
     /**
@@ -40,15 +39,15 @@ class ApprenantController extends Controller
             'mdp' => 'nullable|string|max:255',
         ]);
 
-        return Apprenant::create($new_apprenant);
+        return $request->user()->apprenants()->create($new_apprenant);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
-        return Apprenant::findOrFail($id);
+        return $request->user()->apprenants()->findOrFail($id);
     }
 
     /**
@@ -64,7 +63,7 @@ class ApprenantController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $apprenant = Apprenant::findOrFail($id);
+        $apprenant = $request->user()->apprenants()->findOrFail($id);
         $updated_data = $request->validate([
             'nom' => 'sometimes|required|string|max:255',
             'prenom' => 'sometimes|required|string|max:255',
@@ -84,9 +83,9 @@ class ApprenantController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
-        $apprenant = Apprenant::findOrFail($id);
+        $apprenant = $request->user()->apprenants()->findOrFail($id);
         $apprenant->delete();
 
         return response()->json(['message' => 'Apprenant supprimé avec succès']);
