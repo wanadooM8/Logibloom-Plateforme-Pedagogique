@@ -47,7 +47,7 @@ test('la-table-apprenant-a-les-bonnes-colonnes', function () {
 
 test('la-table-apprenant-a-les-bonnes-relations', function () {
     $apprenant = Apprenant::factory()->create();
-    expect($apprenant->formations)->toBeInstanceOf(Collection::class);
+    expect($apprenant->matieres)->toBeInstanceOf(Collection::class);
 });
 
 
@@ -83,18 +83,19 @@ test('le-mot-de-passe-de-la-table-apprenant-est-cache', function () {
 
 describe('pages', function () {
     beforeEach(function () {
+        $this->withoutVite();
         $this->apprenant = Apprenant::factory()->create();
     });
 
     dataset('pages', [
         'liste'        => ['/apprenants', 'apprenants/index', 'apprenants'],
         'création'     => ['/apprenants/create', 'apprenants/create', null],
-        'visualisation' => [fn () => "/apprenants/{$this->apprenant->id_appr}", 'apprenants/show', 'apprenant'],
-        'modification' => [fn () => "/apprenants/{$this->apprenant->id_appr}/edit", 'apprenants/edit', 'apprenant'],
+        'visualisation' => [fn (Apprenant $apprenant) => "/apprenants/{$apprenant->id_appr}", 'apprenants/show', 'apprenant'],
+        'modification' => [fn (Apprenant $apprenant) => "/apprenants/{$apprenant->id_appr}/edit", 'apprenants/edit', 'apprenant'],
     ]);
 
     test('est accessible avec le bon composant Inertia', function ($url, $component, $prop) {
-        $url = $url instanceof Closure ? $url() : $url;
+        $url = $url instanceof Closure ? $url($this->apprenant) : $url;
 
         $this->get($url)
             ->assertStatus(200)
@@ -108,7 +109,8 @@ describe('pages', function () {
 /* Création */
 
 test('la-creation-dun-apprenant-fonctionne', function () {
-    $this->post('/apprenants', donneesApprenant())->assertStatus(201);
+    $this->post('/apprenants', donneesApprenant())
+        ->assertRedirect(route('apprenants.index'));
 
     $this->assertDatabaseHas('apprenants', ['nom' => 'Doe', 'prenom' => 'John']);
 });
@@ -122,7 +124,7 @@ test('la-modification-dun-apprenant-fonctionne', function () {
         'nom' => 'Smith',
         'prenom' => 'Jane',
         'date_naiss' => '1995-05-15',
-        'niveau' => 'Intermédiaire',
+        'niveau' => 'Avancé',
         'descriptif' => 'Une apprenante motivée.',
         'mdp' => bcrypt('newpassword'),
     ]);
@@ -133,6 +135,7 @@ test('la-modification-dun-apprenant-fonctionne', function () {
         'id_appr' => $apprenant->id_appr,
         'nom' => 'Smith',
         'prenom' => 'Jane',
+        'niveau' => 'Avancé',
     ]);
 });
 
@@ -151,13 +154,13 @@ test('la-suppression-dun-apprenant-fonctionne', function () {
 /* Données invalides */
 
 test('la-creation-dun-apprenant-invalide-renvoie-une-erreur', function () {
-    $this->post('/apprenants', donneesApprenantInvalides())->assertStatus(422);
+    $this->postJson('/apprenants', donneesApprenantInvalides())->assertStatus(422);
 });
 
 test('la-modification-dun-apprenant-invalide-renvoie-une-erreur', function () {
     $apprenant = Apprenant::factory()->create();
 
-    $this->put("/apprenants/{$apprenant->id_appr}", donneesApprenantInvalides())
+    $this->putJson("/apprenants/{$apprenant->id_appr}", donneesApprenantInvalides())
         ->assertStatus(422);
 });
 

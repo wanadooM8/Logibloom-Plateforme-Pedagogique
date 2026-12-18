@@ -36,9 +36,9 @@ class ApprenantController extends Controller
         $data = $request->validate([
             'prenom'             => 'required|string|max:255',
             'nom'                => 'required|string|max:255',
-            'classe'             => 'required|string|max:255',
+            'niveau'             => 'required|string|max:255',
             'date_naiss'         => 'required|date|before:today',
-            'accord_responsable' => 'required|in:oui',
+            'accord_donnees' => 'required|in:oui',
             'methode_profil'     => 'nullable|in:DISC,Ennéagramme',
             'type_profil'        => 'nullable|string|max:255',
             'descriptif'         => 'nullable|string|max:255',
@@ -47,7 +47,7 @@ class ApprenantController extends Controller
         Apprenant::create([
             'nom'            => $data['nom'],
             'prenom'         => $data['prenom'],
-            'niveau'         => $data['classe'],
+            'niveau'         => $data['niveau'],
             'date_naiss'     => $data['date_naiss'],
             'descriptif'     => $data['descriptif'] ?? '',
             'accord_donnees' => true,
@@ -75,7 +75,9 @@ class ApprenantController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        return Inertia::render('apprenants/edit', [
+            'apprenant' => Apprenant::findOrFail($id),
+        ]);
     }
 
     /**
