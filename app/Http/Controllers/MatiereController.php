@@ -12,6 +12,7 @@ class MatiereController extends Controller
     public function index()
     {
         $matieres = Matiere::all();
+
         return response()->json($matieres);
     }
 
