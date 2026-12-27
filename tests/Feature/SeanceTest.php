@@ -68,10 +68,10 @@ test('la liste et la consultation affichent la bonne séance', function () {
             ->has('seances.data.0.notions', 2)
             ->where('seances.data.0.etat', 'prevue'));
 
-    $this->get(route('seances.index', ['vue' => 'semaine', 'semaine' => '2026-12-16']))
+    $this->get(route('seances.index', ['vue' => 'semaine', 'semaine' => now()->addDays(7)->toDateString()]))    // génération d'une date 7 jours dans le futur
         ->assertOk()
         ->assertInertia(fn ($page) => $page->where('filters.vue', 'semaine')
-            ->where('filters.semaine', '2026-12-14')
+            ->where('filters.semaine', now()->addDays(7)->toDateString())
             ->where('seances', null)
             ->has('semaine', 1));
 
