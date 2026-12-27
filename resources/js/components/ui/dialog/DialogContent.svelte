@@ -4,7 +4,11 @@
     import { cn } from '@/lib/utils';
     import { DIALOG_CONTEXT, type DialogContext } from './context';
 
-    let { class: className = '', children }: { class?: string; children?: Snippet } = $props();
+    let {
+        class: className = '',
+        ariaLabel,
+        children,
+    }: { class?: string; ariaLabel?: string; children?: Snippet } = $props();
 
     const { open, setOpen } = getContext<DialogContext>(DIALOG_CONTEXT);
 
@@ -26,6 +30,7 @@
             )}
             role="dialog"
             aria-modal="true"
+            aria-label={ariaLabel}
         >
             {@render children?.()}
         </div>
