@@ -25,7 +25,7 @@ function donneesSeance(array $contexte, array $surcharge = []): array
 
     return [
         'titre' => 'Révision des fractions',
-        'date_debut' => '2026-12-20T14:30',
+        'date_debut' => now(Seance::FUSEAU)->addDays(7)->format('Y-m-d\TH:i'),
         'duree' => 60,
         'apprenant_ids' => $apprenants->pluck('id_appr')->all(),
         'matiere_id' => $matiere->id_matiere,
@@ -42,16 +42,17 @@ test('un invité est redirigé vers la connexion', function () {
 test('le professeur crée une séance avec ses apprenants et notions', function () {
     $contexte = contexteSeance();
     [$professeur, , , $notions] = $contexte;
+    $donnees = donneesSeance($contexte);
 
     $this->actingAs($professeur, 'professeur')
-        ->post(route('seances.store'), donneesSeance($contexte))
+        ->post(route('seances.store'), $donnees)
         ->assertRedirect();
 
     $seance = Seance::sole();
     expect($seance->apprenants)->toHaveCount(2)
         ->and($seance->evaluationsNotions)->toHaveCount(4)
         ->and(EvaluerN::where('id_notion', $notions[0]->id_notion)->pluck('coef')->unique()->all())->toBe([3])
-        ->and($seance->toArray()['date_debut'])->toBe('2026-12-20T14:30');
+        ->and($seance->toArray()['date_debut'])->toBe($donnees['date_debut']);
 });
 
 test('la liste et la consultation affichent la bonne séance', function () {
@@ -68,10 +69,11 @@ test('la liste et la consultation affichent la bonne séance', function () {
             ->has('seances.data.0.notions', 2)
             ->where('seances.data.0.etat', 'prevue'));
 
-    $this->get(route('seances.index', ['vue' => 'semaine', 'semaine' => now()->addDays(7)->toDateString()]))    // génération d'une date 7 jours dans le futur
+    $semaine = now(Seance::FUSEAU)->addDays(7)->startOfWeek()->toDateString();
+    $this->get(route('seances.index', ['vue' => 'semaine', 'semaine' => $semaine]))
         ->assertOk()
         ->assertInertia(fn ($page) => $page->where('filters.vue', 'semaine')
-            ->where('filters.semaine', now()->addDays(7)->toDateString())
+            ->where('filters.semaine', $semaine)
             ->where('seances', null)
             ->has('semaine', 1));
 
