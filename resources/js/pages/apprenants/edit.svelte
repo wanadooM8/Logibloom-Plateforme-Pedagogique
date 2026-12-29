@@ -1,5 +1,7 @@
 <script lang="ts">
     import { Link, useForm } from '@inertiajs/svelte';
+    import ResponsablesLegauxChamps from '@/components/apprenants/ResponsablesLegauxChamps.svelte';
+    import { versSaisie, type ResponsableLegal } from '@/lib/responsables';
 
     type Apprenant = {
         id_appr: number;
@@ -11,11 +13,12 @@
         accord_donnees: boolean;
         enneagramme: string | null;
         disc: string | null;
+        responsables_legaux: ResponsableLegal[];
     };
 
     let { apprenant }: { apprenant: Apprenant } = $props();
 
-    const form = useForm({
+    const form = useForm(() => ({
         nom: apprenant.nom,
         prenom: apprenant.prenom,
         // Le modèle caste la date en ISO (2012-05-04T00:00:00Z) : l'input date attend AAAA-MM-JJ.
@@ -25,7 +28,8 @@
         accord_donnees: apprenant.accord_donnees,
         enneagramme: apprenant.enneagramme,
         disc: apprenant.disc,
-    });
+        responsables: apprenant.responsables_legaux.map(versSaisie),
+    }));
 
     function enregistrer(event: SubmitEvent) {
         event.preventDefault();
@@ -79,6 +83,15 @@
             <input type="checkbox" bind:checked={form.accord_donnees} />
             Accord pour l’utilisation des données
         </label>
+
+        <section class="border-t border-slate-200 pt-5" aria-labelledby="titre-responsables">
+            <h2 id="titre-responsables" class="mb-4 text-xl font-semibold">Responsables légaux</h2>
+            <ResponsablesLegauxChamps
+                bind:responsables={form.responsables}
+                erreurs={form.errors}
+                onretrait={() => form.clearErrors()}
+            />
+        </section>
 
         <button type="submit" class="rounded-md bg-indigo-800 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-900" disabled={form.processing}>
             Enregistrer

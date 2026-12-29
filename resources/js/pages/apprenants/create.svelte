@@ -1,5 +1,6 @@
 <script>
     import { Link, useForm } from '@inertiajs/svelte';
+    import ResponsablesLegauxChamps from '@/components/apprenants/ResponsablesLegauxChamps.svelte';
 
     // parcours : [{ id, nom, niveau, matieres_count, notions_count }]
     let { parcours = [] } = $props();
@@ -25,7 +26,7 @@
         accord_donnees: '',
         methode_profil: '',
         type_profil: '',
-        email_parent: '',
+        responsables: [],
         inscrire_un_autre: false,
     });
 
@@ -233,13 +234,19 @@
                         {@render erreur(form.errors.type_profil)}
                     </div>
                 </div>
+            </section>
 
-                <div class="mt-6 sm:max-w-[calc(50%-0.5rem)]">
-                    <label for="email_parent" class="block text-sm font-semibold">Adresse e-mail du parent (facultatif)</label>
-                    <p class="mb-2 mt-1 text-xs text-slate-600">Exemple : parent@exemple.fr</p>
-                    <input id="email_parent" type="email" class={champ} bind:value={form.email_parent} />
-                    {@render erreur(form.errors.email_parent)}
-                </div>
+            <!-- 4. Responsables légaux -->
+            <section class={carte}>
+                <h2 class="text-xl font-semibold">4. Responsables légaux (facultatif)</h2>
+                <p class="mb-4 mt-1 text-xs text-slate-600">
+                    Vous pourrez en ajouter ou les modifier plus tard depuis la fiche de l’élève.
+                </p>
+                <ResponsablesLegauxChamps
+                    bind:responsables={form.responsables}
+                    erreurs={form.errors}
+                    onretrait={() => form.clearErrors()}
+                />
             </section>
 
             <!-- Actions -->
@@ -289,6 +296,10 @@
                 <div>
                     <dt class="text-xs text-slate-500">Parcours</dt>
                     <dd class="font-semibold">{parcoursChoisi?.nom ?? '—'}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-slate-500">Responsables légaux</dt>
+                    <dd class="font-semibold">{form.responsables.length || '—'}</dd>
                 </div>
             </dl>
 

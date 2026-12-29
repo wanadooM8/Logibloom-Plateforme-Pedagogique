@@ -1,5 +1,6 @@
 <script lang="ts">
     import { Link, router } from '@inertiajs/svelte';
+    import type { ResponsableLegal } from '@/lib/responsables';
 
     type Apprenant = {
         id_appr: number;
@@ -10,6 +11,7 @@
         descriptif: string | null;
         disc: string | null;
         enneagramme: string | null;
+        responsables_legaux: ResponsableLegal[];
     };
 
     // Les relations ne sont pas encore envoyées par le controller :
@@ -284,6 +286,30 @@
                     <dd class="font-medium">{apprenant.descriptif || 'Aucun descriptif'}</dd>
                 </div>
             </dl>
+        </section>
+
+        <section class="rounded-xl border border-slate-200 bg-white p-6" aria-labelledby="titre-responsables">
+            <h2 id="titre-responsables" class="text-xl font-medium">Responsables légaux</h2>
+
+            {#if apprenant.responsables_legaux.length === 0}
+                <p class="mt-4 text-sm text-slate-500">
+                    Aucun responsable légal renseigné. Utilisez « Modifier » pour en ajouter.
+                </p>
+            {:else}
+                <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+                    {#each apprenant.responsables_legaux as responsable (responsable.id_parent)}
+                        <li class="min-w-0 rounded-lg border border-slate-200 p-4">
+                            <p class="font-medium">{responsable.prenom} {responsable.nom}</p>
+                            <p class="mt-1 text-sm break-words">
+                                <a class="text-indigo-800 hover:underline" href={`mailto:${responsable.email}`}>{responsable.email}</a>
+                            </p>
+                            <p class="text-sm">
+                                <a class="text-indigo-800 hover:underline" href={`tel:${responsable.telephone.replace(/[^+\d]/g, '')}`}>{responsable.telephone}</a>
+                            </p>
+                        </li>
+                    {/each}
+                </ul>
+            {/if}
         </section>
     {:else if ongletActif === 'notions'}
         <section class="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
