@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CompteFutur;
 use Database\Factories\ApprenantFactory;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,10 +12,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
+ * Élève suivi par un professeur. En V1, c'est une donnée et non un utilisateur : `mdp` reste vide.
+ *
  * @property int $id_appr
  * @property string $nom
  * @property string $prenom
@@ -31,10 +36,10 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['nom', 'prenom', 'date_naiss', 'niveau', 'descriptif', 'accord_donnees', 'enneagramme', 'disc', 'mdp', 'id_prof', 'ended_at'])]
 #[Hidden(['mdp'])]
-class Apprenant extends Model
+class Apprenant extends Model implements Authenticatable
 {
     /** @use HasFactory<ApprenantFactory> */
-    use HasFactory;
+    use CompteFutur, HasFactory;
 
     /**
      * The primary key associated with the table.
@@ -91,11 +96,43 @@ class Apprenant extends Model
     }
 
     /**
-     * @return HasOne<ResponsableLegal, $this>
+     * Responsables légaux, dans l'ordre d'ajout.
+     *
+     * @return HasMany<ResponsableLegal, $this>
      */
-    public function responsableLegal(): HasOne
+    public function responsablesLegaux(): HasMany
     {
-        return $this->hasOne(ResponsableLegal::class, 'id_appr', 'id_appr');
+        return $this->hasMany(ResponsableLegal::class, 'id_appr', 'id_appr')->orderBy('id_parent');
+    }
+
+    /**
+     * Enregistre l'apprenant et ses responsables légaux.
+     *
+     * Une fiche existante est mise à jour sur place (elle garde son identifiant et son futur compte) ;
+     * une fiche absente de la liste est supprimée. `null` laisse les responsables inchangés.
+     *
+     * @param  array<string, mixed>  $attributs
+     * @param  list<array{id_parent?: int|null, nom: string, prenom: string, email: string, telephone: string}>|null  $responsables
+     */
+    public function enregistrer(array $attributs, ?array $responsables): void
+    {
+        DB::transaction(function () use ($attributs, $responsables): void {
+            $this->fill($attributs)->save();
+
+            if ($responsables === null) {
+                return;
+            }
+
+            $existants = $this->responsablesLegaux()->get()->keyBy('id_parent');
+            $conserves = array_filter(array_column($responsables, 'id_parent'));
+
+            $this->responsablesLegaux()->whereNotIn('id_parent', $conserves)->delete();
+
+            foreach ($responsables as $responsable) {
+                $fiche = $existants->get($responsable['id_parent'] ?? null) ?? $this->responsablesLegaux()->make();
+                $fiche->fill(Arr::except($responsable, 'id_parent'))->save();
+            }
+        });
     }
 
     /**
