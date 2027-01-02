@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -78,9 +79,44 @@ class Professeur extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return 'user_id';
     }
 
-    public function matieres()
+    /**
+     * @return HasMany<Apprenant, $this>
+     */
+    public function apprenants(): HasMany
+    {
+        return $this->hasMany(Apprenant::class, 'id_prof', 'id_prof');
+    }
+
+    /**
+     * @return HasMany<Parcours, $this>
+     */
+    public function parcours(): HasMany
+    {
+        return $this->hasMany(Parcours::class, 'id_prof', 'id_prof');
+    }
+
+    /**
+     * @return HasMany<Matiere, $this>
+     */
+    public function matieres(): HasMany
     {
         return $this->hasMany(Matiere::class, 'id_prof', 'id_prof');
+    }
+
+    /**
+     * @return HasMany<Metrique, $this>
+     */
+    public function metriques(): HasMany
+    {
+        return $this->hasMany(Metrique::class, 'id_prof', 'id_prof');
+    }
+
+    /**
+     * @return HasMany<Seance, $this>
+     */
+    public function seances(): HasMany
+    {
+        return $this->hasMany(Seance::class, 'id_prof', 'id_prof');
     }
 
     public function getAuthPassword(): string

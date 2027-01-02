@@ -9,12 +9,14 @@ use Illuminate\Database\Seeder;
 class MatiereSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Trois matières par professeur.
      */
     public function run(): void
     {
-        $professeur = Professeur::query()->where('email', 'test@example.com')->firstOrFail();
-
-        Matiere::factory()->count(3)->for($professeur)->create();
+        Professeur::query()->select('id_prof')->each(function (Professeur $professeur): void {
+            foreach (['Mathématiques', 'Français', 'Histoire-Géographie'] as $nom) {
+                Matiere::factory()->for($professeur)->create(['nom' => $nom]);
+            }
+        });
     }
 }

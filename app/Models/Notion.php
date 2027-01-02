@@ -3,41 +3,50 @@
 namespace App\Models;
 
 use Database\Factories\NotionFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 
 /**
+ * Concept à maîtriser dans une matière ; peut être découpé en sous-notions.
+ *
  * @property int $id_notion
  * @property string $nom
- * @property string $description
- * @property float $coef_progression
+ * @property string|null $description
+ * @property int $coef_progression
  * @property string|null $commentaire
- * @property int $matiere_id
- * @property int|null $notion_id
+ * @property int $id_matiere
+ * @property int|null $id_notion_parente
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $ended_at
  */
+#[Fillable(['nom', 'description', 'coef_progression', 'commentaire', 'id_matiere', 'id_notion_parente', 'ended_at'])]
 class Notion extends Model
 {
     /** @use HasFactory<NotionFactory> */
     use HasFactory;
 
+    /**
+     * The primary key associated with the table.
+     *
+     * @var string
+     */
     protected $primaryKey = 'id_notion';
 
-    protected $fillable = [
-        'nom',
-        'description',
-        'coef_progression',
-        'commentaire',
-        'matiere_id',
-        'notion_id',
-    ];
-
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
-            'coef_progression' => 'float',
+            'coef_progression' => 'integer',
+            'ended_at' => 'datetime',
         ];
     }
 
@@ -46,7 +55,15 @@ class Notion extends Model
      */
     public function matiere(): BelongsTo
     {
-        return $this->belongsTo(Matiere::class, 'matiere_id', 'id_matiere');
+        return $this->belongsTo(Matiere::class, 'id_matiere', 'id_matiere');
+    }
+
+    /**
+     * @return BelongsTo<Notion, $this>
+     */
+    public function notionParente(): BelongsTo
+    {
+        return $this->belongsTo(Notion::class, 'id_notion_parente', 'id_notion');
     }
 
     /**
@@ -54,15 +71,20 @@ class Notion extends Model
      */
     public function sousNotions(): HasMany
     {
-        return $this->hasMany(Notion::class, 'notion_id', 'id_notion');
+        return $this->hasMany(Notion::class, 'id_notion_parente', 'id_notion');
     }
 
     /**
-     * Indique si des sous-notions ou des évaluations dépendent de la notion.
+     * @return HasMany<EvaluerN, $this>
      */
-    public function estUtilisee(): bool
+    public function evaluations(): HasMany
     {
-        return $this->sousNotions()->exists()
-            || DB::table('evaluer_n_s')->where('notion_id', $this->id_notion)->exists();
+        return $this->hasMany(EvaluerN::class, 'id_notion', 'id_notion');
+    }
+
+    public static function pourProfesseur(int $idProfesseur)
+    {
+        return static::query()
+            ->whereHas('matiere', fn ($matiere) => $matiere->where('id_prof', $idProfesseur));
     }
 }

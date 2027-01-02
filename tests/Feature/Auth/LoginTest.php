@@ -28,7 +28,7 @@ it('refuse un mauvais mot de passe', function () {
     Professeur::factory()->create(['email' => 'prof@exemple.fr', 'mdp' => 'motdepasse123']);
 
     $this->post(route('login.store'), ['email' => 'prof@exemple.fr', 'password' => 'mauvais'])
-        ->assertSessionHasErrors('email');
+        ->assertSessionHasErrors(['email' => 'Adresse e-mail ou mot de passe incorrect.']);
 
     $this->assertGuest('professeur');
 });

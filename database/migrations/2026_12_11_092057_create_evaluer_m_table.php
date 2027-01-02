@@ -6,11 +6,11 @@ require_once __DIR__.'/Concerns/EvaluationMigration.php';
 
 return new class extends EvaluationMigration
 {
-    protected string $tableName = 'evaluer_m_s';
+    protected string $tableName = 'evaluer_m';
 
-    protected string $evaluatedForeignKey = 'metrique_id';
+    protected string $evaluatedKey = 'id_metrique';
 
     protected string $evaluatedTable = 'metriques';
 
-    protected string $evaluatedPrimaryKey = 'id_metrique';
+    protected bool $noteIsNullable = true;
 };

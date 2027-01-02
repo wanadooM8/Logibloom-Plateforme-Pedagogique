@@ -11,13 +11,19 @@
         value?: string;
         /** Contenu placé à droite dans le champ (ex. bouton « Afficher »). */
         end?: Snippet;
+        /** Contenu placé sous le champ (ex. règles du mot de passe). */
+        after?: Snippet;
+        /** Ids d'autres éléments qui décrivent le champ. */
+        describedby?: string;
+        /** Règles lues par les gestionnaires de mots de passe (Safari, 1Password…). */
+        passwordrules?: string;
     }
 
-    let { id, label, hint, error, type = 'text', value = $bindable(''), end, ...rest }: Props = $props();
+    let { id, label, hint, error, type = 'text', value = $bindable(''), end, after, describedby, ...rest }: Props = $props();
 
     const hintId = $derived(`${id}-hint`);
     const errorId = $derived(`${id}-error`);
-    const describedBy = $derived([hint ? hintId : '', error ? errorId : ''].filter(Boolean).join(' ') || undefined);
+    const describedBy = $derived([hint ? hintId : '', describedby ?? '', error ? errorId : ''].filter(Boolean).join(' ') || undefined);
 </script>
 
 <div class="field">
@@ -30,6 +36,7 @@
     </div>
 
     {#if error}<p class="error" id={errorId}>{error}</p>{/if}
+    {#if after}{@render after()}{/if}
 </div>
 
 <style>
@@ -49,7 +56,7 @@
         align-items: center;
         width: 100%;
         min-width: 0;
-        min-height: 2.5rem;
+        min-height: 2.75rem;
         padding-inline: 0.875rem 0.5rem;
         border: 1px solid #cbd5e1;
         border-radius: 0.5rem;
@@ -62,7 +69,7 @@
         flex: 1;
         min-width: 0;
         width: 100%;
-        min-height: 2.375rem;
+        min-height: 2.625rem;
         padding: 0;
         border: 0;
         outline: 0;

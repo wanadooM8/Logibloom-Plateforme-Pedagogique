@@ -3,6 +3,10 @@ export type User = {
     name: string;
     email: string;
     avatar?: string;
+    id_prof?: number;
+    nom?: string;
+    prenom?: string;
+    photo?: string | null;
     two_factor_enabled?: boolean;
     email_verified_at: string | null;
     created_at: string;
