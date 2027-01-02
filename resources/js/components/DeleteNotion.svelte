@@ -15,7 +15,7 @@
         id,
         nom,
         compact = false,
-    }: { id: number | string; nom: string; compact?: boolean } = $props();
+    }: { id: number; nom: string; compact?: boolean } = $props();
 
     let open = $state(false);
 </script>
@@ -36,7 +36,7 @@
 <Dialog bind:open>
     <DialogContent class="text-left">
         <Form
-            {...NotionController.destroy.form(Number(id))}
+            {...NotionController.destroy.form(id)}
             class="space-y-6"
             options={{ preserveScroll: true }}
             onSuccess={() => (open = false)}

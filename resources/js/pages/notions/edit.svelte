@@ -32,12 +32,12 @@
     } from '@/components/ui/select';
 
     interface Notion {
-        id_notion: number | string;
+        id_notion: number;
         nom: string;
         description?: string | null;
         coef_progression?: number | null;
         commentaire?: string | null;
-        matiere_id: number | string;
+        id_matiere: number | string;
     }
 
     interface Matiere {
@@ -52,7 +52,7 @@
     let matiereId = $state('');
 
     $effect(() => {
-        matiereId = String(notion.matiere_id);
+        matiereId = String(notion.id_matiere);
     });
 </script>
 
@@ -72,7 +72,7 @@
         </header>
 
         <Card class="gap-0 rounded-lg border-slate-200 py-0 shadow-sm">
-            <Form {...NotionController.update.form(Number(notion.id_notion))}>
+            <Form {...NotionController.update.form(notion.id_notion)}>
                 {#snippet children({ errors, processing })}
                     <CardHeader class="block px-5 pt-5 pb-0 sm:px-7 sm:pt-7">
                         <CardTitle class="text-lg">Informations de la notion</CardTitle>
@@ -88,16 +88,16 @@
                                 name="nom"
                                 value={notion.nom}
                                 required
-                                maxlength={255}
+                                maxlength={50}
                                 autocomplete="off"
                             />
                             <InputError message={errors.nom} />
                         </div>
 
                         <div class="grid gap-2">
-                            <Label for="matiere_id">Matière <span class="text-red-600">*</span></Label>
-                            <Select bind:value={matiereId} name="matiere_id">
-                                <SelectTrigger id="matiere_id" class="w-full">
+                            <Label for="id_matiere">Matière <span class="text-red-600">*</span></Label>
+                            <Select bind:value={matiereId} name="id_matiere">
+                                <SelectTrigger id="id_matiere" class="w-full">
                                     {matieres.find((matiere) => String(matiere.id_matiere) === matiereId)?.nom || 'Sélectionner une matière'}
                                 </SelectTrigger>
                                 <SelectContent>
@@ -108,7 +108,7 @@
                                     {/each}
                                 </SelectContent>
                             </Select>
-                            <InputError message={errors.matiere_id} />
+                            <InputError message={errors.id_matiere} />
                         </div>
 
                         <div class="grid gap-2">
@@ -116,7 +116,7 @@
                             <textarea
                                 id="description"
                                 name="description"
-                                maxlength="255"
+                                maxlength="150"
                                 rows="3"
                                 placeholder="Décrivez brièvement cette notion"
                                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
@@ -131,12 +131,12 @@
                                 name="coef_progression"
                                 type="number"
                                 min="1"
-                                max="100"
+                                max="10"
                                 step="1"
                                 value={notion.coef_progression ?? 1}
                                 required
                             />
-                            <p class="text-xs text-slate-500">Choisissez une valeur comprise entre 1 et 100.</p>
+                            <p class="text-xs text-slate-500">Choisissez une valeur comprise entre 1 et 10.</p>
                             <InputError message={errors.coef_progression} />
                         </div>
 
@@ -145,7 +145,7 @@
                             <textarea
                                 id="commentaire"
                                 name="commentaire"
-                                maxlength="255"
+                                maxlength="150"
                                 rows="3"
                                 placeholder="Une précision à destination de l'équipe pédagogique"
                                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"

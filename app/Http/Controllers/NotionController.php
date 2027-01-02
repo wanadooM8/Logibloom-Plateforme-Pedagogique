@@ -42,7 +42,7 @@ class NotionController extends Controller
      */
     public function store(NotionRequest $request): RedirectResponse
     {
-        Notion::create($request->donnees());
+        Notion::create($request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Notion ajoutée.']);
 
@@ -81,7 +81,7 @@ class NotionController extends Controller
     {
         Gate::authorize('update', $notion);
 
-        $notion->update($request->donnees());
+        $notion->update($request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Notion modifiée.']);
 
@@ -95,7 +95,7 @@ class NotionController extends Controller
     {
         Gate::authorize('delete', $notion);
 
-        if ($notion->estUtilisee()) {
+        if ($notion->sousNotions()->exists() || $notion->evaluations()->exists()) {
             Inertia::flash('toast', [
                 'type' => 'error',
                 'message' => 'Cette notion est évaluée ou contient des sous-notions : elle ne peut pas être supprimée.',

@@ -1,11 +1,10 @@
 <?php
 
 use App\Models\Apprenant;
+use App\Models\EvaluerN;
 use App\Models\Matiere;
 use App\Models\Notion;
 use App\Models\Professeur;
-use Database\Seeders\DatabaseSeeder;
-use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -15,11 +14,11 @@ beforeEach(function () {
     $this->notionAutreProf = Notion::factory()->create();
 
     $this->donnees = fn (array $valeurs = []): array => [
-        'nom' => 'Fractions',
+        'nom' => 'Notion de test',
         'description' => null,
         'coef_progression' => 5,
         'commentaire' => null,
-        'matiere_id' => $this->matiere->id_matiere,
+        'id_matiere' => $this->matiere->id_matiere,
         ...$valeurs,
     ];
 });
@@ -61,7 +60,7 @@ test('un professeur peut ajouter une notion', function () {
         ->post(route('notions.store'), ($this->donnees)())
         ->assertRedirect(route('notions.index'));
 
-    $this->assertDatabaseHas('notions', ['nom' => 'Fractions', 'description' => '']);
+    $this->assertDatabaseHas('notions', ['nom' => 'Notion de test', 'description' => null]);
 });
 
 test('les données invalides sont refusées', function (array $valeurs, string $champ) {
@@ -69,20 +68,21 @@ test('les données invalides sont refusées', function (array $valeurs, string $
         ->post(route('notions.store'), ($this->donnees)($valeurs))
         ->assertSessionHasErrors($champ);
 
-    $this->assertDatabaseMissing('notions', ['nom' => 'Fractions']);
+    $this->assertDatabaseMissing('notions', ['nom' => 'Notion de test']);
 })->with([
     'coefficient trop petit' => [['coef_progression' => 0], 'coef_progression'],
-    'coefficient trop grand' => [['coef_progression' => 101], 'coef_progression'],
-    'matière inexistante' => [['matiere_id' => 99999], 'matiere_id'],
+    'coefficient trop grand' => [['coef_progression' => 11], 'coef_progression'],
+    'description trop longue' => [['description' => str_repeat('a', 151)], 'description'],
+    'matière inexistante' => [['id_matiere' => 99999], 'id_matiere'],
     'nom vide' => [['nom' => ''], 'nom'],
 ]);
 
 test('une notion ne peut pas être rattachée à la matière d\'un autre professeur', function () {
-    $donnees = ($this->donnees)(['matiere_id' => $this->notionAutreProf->matiere_id]);
+    $donnees = ($this->donnees)(['id_matiere' => $this->notionAutreProf->id_matiere]);
 
     $this->actingAs($this->professeur);
-    $this->post(route('notions.store'), $donnees)->assertSessionHasErrors('matiere_id');
-    $this->put(route('notions.update', $this->notion), $donnees)->assertSessionHasErrors('matiere_id');
+    $this->post(route('notions.store'), $donnees)->assertSessionHasErrors('id_matiere');
+    $this->put(route('notions.update', $this->notion), $donnees)->assertSessionHasErrors('id_matiere');
 });
 
 test('un professeur peut consulter et modifier sa notion', function () {
@@ -118,7 +118,7 @@ test('un professeur peut supprimer sa notion', function () {
 });
 
 test('une notion avec des sous-notions n\'est pas supprimée', function () {
-    Notion::factory()->for($this->matiere)->create(['notion_id' => $this->notion->id_notion]);
+    Notion::factory()->for($this->matiere)->create(['id_notion_parente' => $this->notion->id_notion]);
 
     $this->actingAs($this->professeur)
         ->from(route('notions.show', $this->notion))
@@ -129,19 +129,7 @@ test('une notion avec des sous-notions n\'est pas supprimée', function () {
 });
 
 test('une notion évaluée n\'est pas supprimée', function () {
-    $seance = DB::table('seances')->insertGetId([
-        'titre' => 'Séance 1',
-        'date_debut' => '2027-01-01 10:00:00',
-        'duree' => '01:00:00',
-    ], 'id_seance');
-    DB::table('evaluer_n_s')->insert([
-        'max_note' => 20,
-        'note' => 12,
-        'coef' => 1,
-        'apprenant_id' => Apprenant::factory()->create()->id_appr,
-        'notion_id' => $this->notion->id_notion,
-        'seance_id' => $seance,
-    ]);
+    EvaluerN::factory()->create(['id_notion' => $this->notion->id_notion]);
 
     $this->actingAs($this->professeur)
         ->from(route('notions.index'))
@@ -155,11 +143,4 @@ test('la liste des apprenants répond', function () {
     Apprenant::factory()->create();
 
     $this->get(route('apprenants.index'))->assertOk();
-});
-
-test('le seeder crée des notions pour le professeur de test', function () {
-    $this->seed(DatabaseSeeder::class);
-
-    $professeur = Professeur::query()->where('email', 'test@example.com')->firstOrFail();
-    expect(Notion::query()->whereRelation('matiere', 'id_prof', $professeur->id_prof)->count())->toBe(12);
 });

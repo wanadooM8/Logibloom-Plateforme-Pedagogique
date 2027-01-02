@@ -14,11 +14,11 @@ class NotionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nom' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:255'],
-            'coef_progression' => ['required', 'numeric', 'min:1', 'max:100'],
-            'commentaire' => ['nullable', 'string', 'max:255'],
-            'matiere_id' => [
+            'nom' => ['required', 'string', 'max:50'],
+            'description' => ['nullable', 'string', 'max:150'],
+            'coef_progression' => ['required', 'integer', 'between:1,10'],
+            'commentaire' => ['nullable', 'string', 'max:150'],
+            'id_matiere' => [
                 'required',
                 'integer',
                 Rule::exists('matieres', 'id_matiere')->where('id_prof', $this->user()->id_prof),
@@ -34,25 +34,11 @@ class NotionRequest extends FormRequest
         return [
             'nom.required' => 'Le nom de la notion est obligatoire.',
             'coef_progression.required' => 'Le coefficient est obligatoire.',
-            'coef_progression.numeric' => 'Le coefficient doit être un nombre.',
-            'coef_progression.min' => 'Le coefficient doit être compris entre 1 et 100.',
-            'coef_progression.max' => 'Le coefficient doit être compris entre 1 et 100.',
-            'matiere_id.required' => 'La matière est obligatoire.',
-            'matiere_id.exists' => 'La matière sélectionnée est invalide.',
+            'coef_progression.integer' => 'Le coefficient doit être un nombre entier.',
+            'coef_progression.between' => 'Le coefficient doit être compris entre 1 et 10.',
+            'id_matiere.required' => 'La matière est obligatoire.',
+            'id_matiere.exists' => 'La matière sélectionnée est invalide.',
             'max' => 'Ce champ ne doit pas dépasser :max caractères.',
         ];
-    }
-
-    /**
-     * Données prêtes à enregistrer : la colonne description n'accepte pas null.
-     *
-     * @return array<string, mixed>
-     */
-    public function donnees(): array
-    {
-        $donnees = $this->validated();
-        $donnees['description'] ??= '';
-
-        return $donnees;
     }
 }

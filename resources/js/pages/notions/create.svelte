@@ -72,7 +72,7 @@
                                 id="nom"
                                 name="nom"
                                 required
-                                maxlength={255}
+                                maxlength={50}
                                 placeholder="Ex. : Fractions"
                                 autocomplete="off"
                             />
@@ -80,9 +80,9 @@
                         </div>
 
                         <div class="grid gap-2">
-                            <Label for="matiere_id">Matière <span class="text-red-600">*</span></Label>
-                            <Select bind:value={matiereId} name="matiere_id">
-                                <SelectTrigger id="matiere_id" class="w-full">
+                            <Label for="id_matiere">Matière <span class="text-red-600">*</span></Label>
+                            <Select bind:value={matiereId} name="id_matiere">
+                                <SelectTrigger id="id_matiere" class="w-full">
                                     {matieres.find((matiere) => String(matiere.id_matiere) === matiereId)?.nom || 'Sélectionner une matière'}
                                 </SelectTrigger>
                                 <SelectContent>
@@ -96,7 +96,7 @@
                             {#if matieres.length === 0}
                                 <p class="text-sm text-amber-700">Aucune matière n’est disponible. Créez d’abord une matière.</p>
                             {/if}
-                            <InputError message={errors.matiere_id} />
+                            <InputError message={errors.id_matiere} />
                         </div>
 
                         <div class="grid gap-2">
@@ -104,7 +104,7 @@
                             <textarea
                                 id="description"
                                 name="description"
-                                maxlength="255"
+                                maxlength="150"
                                 rows="3"
                                 placeholder="Décrivez brièvement cette notion"
                                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
@@ -119,12 +119,12 @@
                                 name="coef_progression"
                                 type="number"
                                 min="1"
-                                max="100"
+                                max="10"
                                 step="1"
                                 value="1"
                                 required
                             />
-                            <p class="text-xs text-slate-500">Choisissez une valeur comprise entre 1 et 100.</p>
+                            <p class="text-xs text-slate-500">Choisissez une valeur comprise entre 1 et 10.</p>
                             <InputError message={errors.coef_progression} />
                         </div>
 
@@ -133,7 +133,7 @@
                             <textarea
                                 id="commentaire"
                                 name="commentaire"
-                                maxlength="255"
+                                maxlength="150"
                                 rows="3"
                                 placeholder="Une précision à destination de l'équipe pédagogique"
                                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"

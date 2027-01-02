@@ -23,12 +23,12 @@
     } from '@/components/ui/card';
 
     interface Notion {
-        id_notion: number | string;
+        id_notion: number;
         nom: string;
         description?: string | null;
         coef_progression?: number | null;
         commentaire?: string | null;
-        matiere_id: number | string;
+        id_matiere: number | string;
         matiere?: string | { nom?: string | null } | null;
     }
 

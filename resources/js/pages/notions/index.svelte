@@ -24,7 +24,7 @@
     } from '@/components/ui/select';
 
     interface Notion {
-        id_notion: number | string;
+        id_notion: number;
         nom: string;
         description?: string | null;
         coef_progression?: number | null;

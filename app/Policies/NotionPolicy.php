@@ -27,6 +27,6 @@ class NotionPolicy
 
     private function possede(Professeur $professeur, Notion $notion): bool
     {
-        return $professeur->matieres()->whereKey($notion->matiere_id)->exists();
+        return $professeur->matieres()->whereKey($notion->id_matiere)->exists();
     }
 }
