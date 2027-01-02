@@ -1,18 +1,21 @@
 <script lang="ts">
-    import { Link } from "@inertiajs/svelte";
-    import type { Snippet } from "svelte";
-    import AppLogoIcon from "@/components/AppLogoIcon.svelte";
-    import NavMain from "@/components/NavMain.svelte";
-    import NavUser from "@/components/NavUser.svelte";
+    import { Link } from '@inertiajs/svelte';
+    import type { Snippet } from 'svelte';
+    import AppLogoIcon from '@/components/AppLogoIcon.svelte';
+    import NavMain from '@/components/NavMain.svelte';
+    import NavUser from '@/components/NavUser.svelte';
     import {
         Sidebar,
         SidebarContent,
         SidebarFooter,
         SidebarHeader,
-    } from "@/components/ui/sidebar";
-    import { sectionsPrincipales, sectionsSecondaires } from "@/lib/navigation";
-    import { toUrl } from "@/lib/utils";
-    import { dashboard as accueil } from "@/routes/professeur";
+    } from '@/components/ui/sidebar';
+    import {
+        sectionsPrincipales,
+        sectionsSecondaires,
+    } from '@/lib/navigation';
+    import { toUrl } from '@/lib/utils';
+    import { dashboard as accueil } from '@/routes/professeur';
 
     let {
         children,
