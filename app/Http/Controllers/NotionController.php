@@ -2,106 +2,123 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\NotionRequest;
 use App\Models\Matiere;
 use App\Models\Notion;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class NotionController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Liste les notions des matières du professeur connecté.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $notions = Notion::with('matiere')->orderBy('nom')->get();
-
         return Inertia::render('notions/index', [
-            'notions' => $notions,
+            'notions' => Notion::with('matiere')
+                ->whereRelation('matiere', 'id_prof', $request->user()->id_prof)
+                ->orderBy('nom')
+                ->get(),
         ]);
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Affiche le formulaire de création.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
         return Inertia::render('notions/create', [
-            'matieres' => Matiere::query()->orderBy('nom')->get(['id_matiere', 'nom']),
+            'matieres' => $this->matieres($request),
         ]);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Enregistre une nouvelle notion.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(NotionRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'nom' => 'required|string|max:255',
-            'description' => 'nullable|string|max:255',
-            'coef_progression' => 'required|numeric|min:1|max:100',
-            'commentaire' => 'nullable|string|max:255',
-            'matiere_id' => 'required|integer|exists:matieres,id_matiere',
-        ]);
+        Notion::create($request->donnees());
 
-        $data['description'] ??= '';
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Notion ajoutée.']);
 
-        Notion::create($data);
-
-        return redirect()->route('notions.index');
+        return to_route('notions.index');
     }
 
     /**
-     * Display the specified resource.
+     * Affiche le détail d'une notion.
      */
-    public function show(string $id): Response
+    public function show(Notion $notion): Response
     {
+        Gate::authorize('view', $notion);
+
         return Inertia::render('notions/show', [
-            'notions' => Notion::with('matiere')->findOrFail($id),
+            'notions' => $notion->load('matiere'),
         ]);
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Affiche le formulaire de modification.
      */
-    public function edit(string $id): Response
+    public function edit(Request $request, Notion $notion): Response
     {
+        Gate::authorize('update', $notion);
+
         return Inertia::render('notions/edit', [
-            'notions' => Notion::with('matiere')->findOrFail($id),
-            'matieres' => Matiere::query()->orderBy('nom')->get(['id_matiere', 'nom']),
+            'notions' => $notion->load('matiere'),
+            'matieres' => $this->matieres($request),
         ]);
     }
 
     /**
-     * Update the specified resource in storage.
+     * Met à jour une notion.
      */
-    public function update(Request $request, string $id): RedirectResponse
+    public function update(NotionRequest $request, Notion $notion): RedirectResponse
     {
-        $notion = Notion::findOrFail($id);
-        $updatedData = $request->validate([
-            'nom' => 'required|string|max:255',
-            'description' => 'nullable|string|max:255',
-            'coef_progression' => 'required|numeric|min:1|max:100',
-            'commentaire' => 'nullable|string|max:255',
-            'matiere_id' => 'required|integer|exists:matieres,id_matiere',
-        ]);
+        Gate::authorize('update', $notion);
 
-        $updatedData['description'] ??= '';
-        $notion->update($updatedData);
+        $notion->update($request->donnees());
 
-        return redirect()->route('notions.index');
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Notion modifiée.']);
+
+        return to_route('notions.index');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Supprime une notion, sauf si des données en dépendent.
      */
-    public function destroy(string $id): RedirectResponse
+    public function destroy(Notion $notion): RedirectResponse
     {
-        $notion = Notion::findOrFail($id);
+        Gate::authorize('delete', $notion);
+
+        if ($notion->estUtilisee()) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => 'Cette notion est évaluée ou contient des sous-notions : elle ne peut pas être supprimée.',
+            ]);
+
+            return back();
+        }
+
         $notion->delete();
 
-        return redirect()->route('notions.index');
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Notion supprimée.']);
+
+        return to_route('notions.index');
+    }
+
+    /**
+     * @return Collection<int, Matiere>
+     */
+    private function matieres(Request $request): Collection
+    {
+        return Matiere::query()
+            ->where('id_prof', $request->user()->id_prof)
+            ->orderBy('nom')
+            ->get(['id_matiere', 'nom']);
     }
 }

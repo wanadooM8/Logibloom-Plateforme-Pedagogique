@@ -8,6 +8,8 @@ Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware('auth:professeur')->group(function () {
     Route::inertia('/accueil', 'Dashboard')->name('professeur.dashboard');
+
+    Route::resource('notions', NotionController::class);
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -15,7 +17,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::resource('apprenants', ApprenantController::class);
-
-Route::resource('notions', NotionController::class);
 
 require __DIR__.'/settings.php';
