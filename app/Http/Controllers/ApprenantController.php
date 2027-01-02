@@ -2,93 +2,79 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ApprenantRequest;
 use App\Models\Apprenant;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
+/**
+ * Un professeur ne voit et ne modifie que ses propres apprenants :
+ * toutes les requêtes passent par la relation $professeur->apprenants().
+ * Les responsables légaux sont gérés avec la fiche de leur apprenant.
+ */
 class ApprenantController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request): Response
     {
-        $appreants = Apprenant::all();
-
-        return $appreants;
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        $new_apprenant = $request->validate([
-            'nom' => 'required|string|max:255',
-            'prenom' => 'required|string|max:255',
-            'date_naiss' => 'required|date',
-            'niveau' => 'required|string|max:255',
-            'descriptif' => 'required|string|max:255',
-            'accord_donnees' => 'required|boolean',
-            'enneagramme' => 'nullable|string|max:255',
-            'disc' => 'nullable|string|max:255',
-            'mdp' => 'nullable|string|max:255',
+        return Inertia::render('apprenants/index', [
+            'apprenants' => $request->user()->apprenants()->orderBy('nom')->orderBy('prenom')->get(),
         ]);
-
-        return Apprenant::create($new_apprenant);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function create(): Response
     {
-        return Apprenant::findOrFail($id);
+        return Inertia::render('apprenants/create');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function store(ApprenantRequest $request): RedirectResponse
     {
-        //
+        $request->user()->apprenants()->make()
+            ->enregistrer($request->attributsApprenant(), $request->responsables());
+
+        return $request->boolean('inscrire_un_autre')
+            ? to_route('apprenants.create')
+            : to_route('apprenants.index');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function show(Request $request, string $id): Response
     {
-        $apprenant = Apprenant::findOrFail($id);
-        $updated_data = $request->validate([
-            'nom' => 'sometimes|required|string|max:255',
-            'prenom' => 'sometimes|required|string|max:255',
-            'date_naiss' => 'sometimes|required|date',
-            'niveau' => 'sometimes|required|string|max:255',
-            'descriptif' => 'sometimes|required|string|max:255',
-            'accord_donnees' => 'sometimes|required|boolean',
-            'enneagramme' => 'nullable|string|max:255',
-            'disc' => 'nullable|string|max:255',
-            'mdp' => 'nullable|string|max:255',
+        return Inertia::render('apprenants/show', [
+            'apprenant' => $this->apprenantDuProfesseur($request, $id),
         ]);
-        $apprenant->update($updated_data);
+    }
+
+    public function edit(Request $request, string $id): Response
+    {
+        return Inertia::render('apprenants/edit', [
+            'apprenant' => $this->apprenantDuProfesseur($request, $id),
+        ]);
+    }
+
+    public function update(ApprenantRequest $request): RedirectResponse
+    {
+        $apprenant = $request->apprenant();
+        $apprenant->enregistrer($request->attributsApprenant(), $request->responsables());
+
+        return to_route('apprenants.show', $apprenant);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Les responsables légaux sont supprimés en cascade par la base.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id): RedirectResponse
     {
-        $apprenant = Apprenant::findOrFail($id);
-        $apprenant->delete();
+        $this->apprenantDuProfesseur($request, $id)->delete();
 
-        return response()->json(['message' => 'Apprenant supprimé avec succès']);
+        return to_route('apprenants.index');
+    }
+
+    /**
+     * Apprenant du professeur connecté, avec ses responsables, ou 404 s'il appartient à un autre professeur.
+     */
+    private function apprenantDuProfesseur(Request $request, string $id): Apprenant
+    {
+        return $request->user()->apprenants()->with('responsablesLegaux')->findOrFail($id);
     }
 }

@@ -15,6 +15,7 @@ use App\Models\Professeur;
 use App\Models\ResponsableLegal;
 use App\Models\Seance;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -98,13 +99,25 @@ test('les apprenants sont reliés à leurs séances et graphiques', function () 
         ->and($apprenant->graphiques_count)->toBe(1);
 });
 
-test('un apprenant a un seul responsable légal', function () {
-    $responsable = ResponsableLegal::factory()->create();
+test('un apprenant peut avoir plusieurs responsables légaux', function () {
+    $apprenant = Apprenant::factory()->create();
+    $responsables = ResponsableLegal::factory()->count(2)->for($apprenant)->create();
 
-    expect($responsable->apprenant->responsableLegal->is($responsable))->toBeTrue()
-        ->and(fn () => ResponsableLegal::factory()->create(['id_appr' => $responsable->id_appr]))
-        ->toThrow(QueryException::class);
+    expect($apprenant->responsablesLegaux->modelKeys())->toBe($responsables->modelKeys());
 });
+
+test('sans mot de passe, un apprenant ou un responsable ne peut pas se connecter', function (string $modele) {
+    $fournisseur = new EloquentUserProvider(app('hash'), $modele);
+    $compte = $modele::factory()->create();
+
+    expect($fournisseur->validateCredentials($compte, ['password' => '']))->toBeFalse()
+        ->and($fournisseur->validateCredentials($compte, ['password' => 'secret']))->toBeFalse();
+
+    $compte->update(['mdp' => 'secret']);
+
+    expect($fournisseur->validateCredentials($compte, ['password' => 'secret']))->toBeTrue()
+        ->and($compte->toArray())->not->toHaveKey('mdp');
+})->with([Apprenant::class, ResponsableLegal::class]);
 
 test('des frères et sœurs peuvent avoir chacun une fiche du même parent', function () {
     $parent = ['email' => 'marc.dupont@email.fr', 'telephone' => '06 98 76 54 32'];
@@ -114,7 +127,7 @@ test('des frères et sœurs peuvent avoir chacun une fiche du même parent', fun
     expect(ResponsableLegal::where($parent)->count())->toBe(2);
 });
 
-test('supprimer un apprenant supprime son responsable légal', function () {
+test('supprimer un apprenant supprime ses responsables légaux', function () {
     $responsable = ResponsableLegal::factory()->create();
 
     $responsable->apprenant->delete();
