@@ -5,6 +5,7 @@ use App\Models\EvaluerN;
 use App\Models\Matiere;
 use App\Models\Notion;
 use App\Models\Professeur;
+use Database\Seeders\DatabaseSeeder;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -143,4 +144,26 @@ test('la liste des apprenants répond', function () {
     Apprenant::factory()->create();
 
     $this->get(route('apprenants.index'))->assertOk();
+});
+
+test('le seeder crée un programme réaliste pour le professeur de test', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $professeur = Professeur::query()->where('email', 'test@example.com')->firstOrFail();
+
+    foreach ($professeur->matieres as $matiere) {
+        $notions = Notion::query()->where('id_matiere', $matiere->id_matiere)->get();
+
+        expect($notions->count())->toBeGreaterThanOrEqual(14)
+            ->and($notions->pluck('nom')->duplicates())->toBeEmpty()
+            ->and($notions->whereNotNull('id_notion_parente'))->not->toBeEmpty();
+
+        // SQLite ne vérifie pas la longueur des colonnes, contrairement à MariaDB.
+        foreach ($notions as $notion) {
+            expect(mb_strlen($notion->nom))->toBeLessThanOrEqual(50)
+                ->and(mb_strlen((string) $notion->description))->toBeBetween(20, 150)
+                ->and(mb_strlen((string) $notion->commentaire))->toBeLessThanOrEqual(150)
+                ->and($notion->coef_progression)->toBeBetween(1, 10);
+        }
+    }
 });
