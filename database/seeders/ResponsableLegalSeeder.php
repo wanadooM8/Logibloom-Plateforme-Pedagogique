@@ -9,12 +9,12 @@ use Illuminate\Database\Seeder;
 class ResponsableLegalSeeder extends Seeder
 {
     /**
-     * Un responsable légal par apprenant.
+     * Un ou deux responsables légaux par apprenant.
      */
     public function run(): void
     {
         Apprenant::query()->select('id_appr')->each(function (Apprenant $apprenant): void {
-            ResponsableLegal::factory()->for($apprenant)->create();
+            ResponsableLegal::factory()->count(fake()->numberBetween(1, 2))->for($apprenant)->create();
         });
     }
 }

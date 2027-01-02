@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CompteFutur;
 use Database\Factories\ResponsableLegalFactory;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Responsable légal d'un apprenant (un seul par apprenant, supprimé avec lui).
+ * Responsable légal d'un apprenant (un apprenant peut en avoir plusieurs, supprimés avec lui).
  * En V1, c'est une donnée et non un utilisateur : `mdp` reste vide.
  *
  * @property int $id_parent
@@ -26,10 +28,10 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['nom', 'prenom', 'email', 'telephone', 'mdp', 'id_appr'])]
 #[Hidden(['mdp'])]
-class ResponsableLegal extends Model
+class ResponsableLegal extends Model implements Authenticatable
 {
     /** @use HasFactory<ResponsableLegalFactory> */
-    use HasFactory;
+    use CompteFutur, HasFactory;
 
     /**
      * The table associated with the model.

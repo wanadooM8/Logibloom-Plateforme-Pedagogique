@@ -16,11 +16,11 @@ Route::middleware('auth:professeur')->group(function () {
     Route::resource('parcours', ParcoursController::class);
     Route::resource('seances', SeanceController::class);
     Route::resource('notions', NotionController::class);
+    Route::resource('apprenants', ApprenantController::class);
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 });
 
-Route::resource('apprenants', ApprenantController::class);
 require __DIR__.'/settings.php';

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Le schéma suit le dictionnaire de données (annexe 3 de la Conception), avec ces écarts décidés en équipe :
  * - `id_prof` sur `apprenants` et `seances`, pour isoler les données de chaque professeur ;
- * - un seul responsable légal par apprenant (`id_appr` dans `responsables_legaux`, plus de table `suivre`) ;
+ * - un ou plusieurs responsables légaux par apprenant (`id_appr` dans `responsables_legaux`, plus de table `suivre`) ;
  * - pas d'`etat` sur `matieres` ni `notions` (la maîtrise dépend de l'apprenant) ;
  * - `metriques.indicateur` et `evaluer_n.attribution_causale` pour les données métacognitives.
  */
