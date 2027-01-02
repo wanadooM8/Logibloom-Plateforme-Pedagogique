@@ -1,3 +1,4 @@
+import BookOpen from '@lucide/svelte/icons/book-open';
 import CalendarDays from '@lucide/svelte/icons/calendar-days';
 import Gauge from '@lucide/svelte/icons/gauge';
 import House from '@lucide/svelte/icons/house';
@@ -16,5 +17,6 @@ export const sectionsPrincipales: NavItem[] = [
 /** Sections secondaires : regroupées dans « Plus » sur mobile. */
 export const sectionsSecondaires: NavItem[] = [
     { title: 'Parcours', href: '/parcours', icon: Route },
+    { title: 'Notions', href: '/notions', icon: BookOpen },
     { title: 'Métriques', href: '/metriques', icon: Gauge },
 ];

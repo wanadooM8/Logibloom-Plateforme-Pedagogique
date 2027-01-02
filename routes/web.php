@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ApprenantController;
 use App\Http\Controllers\MetriqueController;
+use App\Http\Controllers\NotionController;
 use App\Http\Controllers\ParcoursController;
 use App\Http\Controllers\SeanceController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,7 @@ Route::middleware('auth:professeur')->group(function () {
     Route::resource('metriques', MetriqueController::class)->except('show');
     Route::resource('parcours', ParcoursController::class);
     Route::resource('seances', SeanceController::class);
+    Route::resource('notions', NotionController::class);
     Route::resource('apprenants', ApprenantController::class);
 });
 
