@@ -7,7 +7,9 @@
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
     import { ChevronDown, ChevronRight, Pencil, Plus, Search, Upload } from '@lucide/svelte';
+    import NotionController from '@/actions/App/Http/Controllers/NotionController';
     import AppHead from '@/components/AppHead.svelte';
+    import DeleteNotion from '@/components/DeleteNotion.svelte';
     import { Badge } from '@/components/ui/badge';
     import { Button } from '@/components/ui/button';
     import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -147,7 +149,7 @@
                     class="h-10 bg-indigo-800 px-4 text-white hover:bg-indigo-900"
                 >
                     {#snippet children(props)}
-                        <Link {...props} href="/notions/create" class={props.class}>
+                        <Link {...props} href={NotionController.create.url()} class={props.class}>
                             <Plus size={16} aria-hidden="true" />
                             Ajouter une notion
                         </Link>
@@ -251,7 +253,7 @@
                     <p class="mt-1 text-sm text-slate-600">Modifiez vos filtres ou ajoutez une notion.</p>
                     <Button asChild class="mt-4 bg-indigo-800 text-white hover:bg-indigo-900">
                         {#snippet children(props)}
-                            <Link {...props} href="/notions/create" class={props.class}>
+                            <Link {...props} href={NotionController.create.url()} class={props.class}>
                                 <Plus size={16} aria-hidden="true" />
                                 Ajouter une notion
                             </Link>
@@ -267,7 +269,7 @@
                                 <th scope="col" class="px-3 py-3">Notion</th>
                                 <th scope="col" class="w-40 px-3 py-3">Coefficient par défaut</th>
                                 <th scope="col" class="px-3 py-3">Utilisée dans (parcours)</th>
-                                <th scope="col" class="w-16 px-3 py-3"><span class="sr-only">Actions</span></th>
+                                <th scope="col" class="w-24 px-3 py-3"><span class="sr-only">Actions</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -305,7 +307,7 @@
                                                 />
                                             </td>
                                             <td class="px-3 py-3">
-                                                <Link href={`/notions/${notion.id_notion}`} class="font-semibold text-slate-900 hover:text-indigo-700">
+                                                <Link href={NotionController.show.url(notion.id_notion)} class="font-semibold text-slate-900 hover:text-indigo-700">
                                                     {notion.nom}
                                                 </Link>
                                                 {#if notion.description}
@@ -327,6 +329,7 @@
                                                 {/if}
                                             </td>
                                             <td class="px-3 py-3 text-right">
+                                                <div class="flex justify-end gap-2">
                                                 <Button
                                                     asChild
                                                     variant="outline"
@@ -335,11 +338,13 @@
                                                     class="size-8 border-slate-300 p-0 text-slate-700 hover:border-indigo-600 hover:text-indigo-700"
                                                 >
                                                     {#snippet children(props)}
-                                                        <Link {...props} href={`/notions/${notion.id_notion}/edit`} class={props.class}>
+                                                        <Link {...props} href={NotionController.edit.url(notion.id_notion)} class={props.class}>
                                                             <Pencil size={16} aria-hidden="true" />
                                                         </Link>
                                                     {/snippet}
                                                 </Button>
+                                                <DeleteNotion id={notion.id_notion} nom={notion.nom} compact />
+                                                </div>
                                             </td>
                                         </tr>
                                     {/each}

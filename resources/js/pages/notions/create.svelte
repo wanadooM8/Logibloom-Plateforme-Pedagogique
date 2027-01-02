@@ -10,6 +10,7 @@
 <script lang="ts">
     import { Form, Link } from '@inertiajs/svelte';
     import { ArrowLeft, Plus } from '@lucide/svelte';
+    import NotionController from '@/actions/App/Http/Controllers/NotionController';
     import AppHead from '@/components/AppHead.svelte';
     import InputError from '@/components/InputError.svelte';
     import { Button } from '@/components/ui/button';
@@ -43,7 +44,7 @@
 
 <main class="min-h-full bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-3xl space-y-6">
-        <Link href="/notions" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-indigo-700">
+        <Link href={NotionController.index.url()} class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-indigo-700">
             <ArrowLeft size={16} aria-hidden="true" />
             Retour aux notions
         </Link>
@@ -56,7 +57,7 @@
         </header>
 
         <Card class="gap-0 rounded-lg border-slate-200 py-0 shadow-sm">
-            <Form action="/notions" method="post">
+            <Form {...NotionController.store.form()}>
                 {#snippet children({ errors, processing })}
                     <CardHeader class="block px-5 pt-5 pb-0 sm:px-7 sm:pt-7">
                         <CardTitle class="text-lg">Informations de la notion</CardTitle>
@@ -143,7 +144,7 @@
                     <CardFooter class="w-full flex-col-reverse justify-end gap-3 border-t border-slate-200 px-5 pt-4 sm:flex-row sm:px-7">
                         <Button asChild variant="outline">
                             {#snippet children(props)}
-                                <Link {...props} href="/notions" class={props.class}>
+                                <Link {...props} href={NotionController.index.url()} class={props.class}>
                                     Annuler
                                 </Link>
                             {/snippet}

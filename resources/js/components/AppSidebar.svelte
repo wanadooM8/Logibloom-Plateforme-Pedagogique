@@ -19,6 +19,7 @@
     } from '@/components/ui/sidebar';
     import { toUrl } from '@/lib/utils';
     import { dashboard } from '@/routes';
+    import { index as notionsIndex } from '@/routes/notions';
     import type { NavItem } from '@/types';
 
     let {
@@ -32,6 +33,11 @@
             title: 'Dashboard',
             href: dashboard(),
             icon: LayoutGrid,
+        },
+        {
+            title: 'Notions',
+            href: notionsIndex(),
+            icon: BookOpen,
         },
     ];
 

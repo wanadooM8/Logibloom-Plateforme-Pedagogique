@@ -10,7 +10,9 @@
 <script lang="ts">
     import { Link } from '@inertiajs/svelte';
     import { ArrowLeft, Pencil } from '@lucide/svelte';
+    import NotionController from '@/actions/App/Http/Controllers/NotionController';
     import AppHead from '@/components/AppHead.svelte';
+    import DeleteNotion from '@/components/DeleteNotion.svelte';
     import { Badge } from '@/components/ui/badge';
     import { Button } from '@/components/ui/button';
     import {
@@ -42,7 +44,7 @@
 
 <main class="min-h-full bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-3xl space-y-6">
-        <Link href="/notions" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-indigo-700">
+        <Link href={NotionController.index.url()} class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-indigo-700">
             <ArrowLeft size={16} aria-hidden="true" />
             Retour aux notions
         </Link>
@@ -60,14 +62,17 @@
                         <Badge variant="outline" class="mt-3">{subjectName}</Badge>
                     {/if}
                 </div>
+                <div class="flex shrink-0 gap-2">
                 <Button asChild class="shrink-0 bg-indigo-800 text-white hover:bg-indigo-900">
                     {#snippet children(props)}
-                        <Link {...props} href={`/notions/${notion.id_notion}/edit`} class={props.class}>
+                        <Link {...props} href={NotionController.edit.url(notion.id_notion)} class={props.class}>
                             <Pencil size={16} aria-hidden="true" />
                             Modifier
                         </Link>
                     {/snippet}
                 </Button>
+                <DeleteNotion id={notion.id_notion} nom={notion.nom} />
+                </div>
             </CardHeader>
 
             <CardContent class="p-0">
