@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Matiere;
+use App\Models\Professeur;
 use Illuminate\Database\Seeder;
 
 class MatiereSeeder extends Seeder
@@ -12,6 +13,8 @@ class MatiereSeeder extends Seeder
      */
     public function run(): void
     {
-        Matiere::factory()->create();
+        $professeur = Professeur::query()->where('email', 'test@example.com')->firstOrFail();
+
+        Matiere::factory()->count(3)->for($professeur)->create();
     }
 }

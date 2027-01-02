@@ -23,5 +23,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
             'mdp' => 'password',
         ]);
+
+        $this->call([MatiereSeeder::class, NotionSeeder::class]);
     }
 }
